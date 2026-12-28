@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'sticky top-0 z-10 flex items-center gap-3 px-8 pt-5 pb-[15px] bg-chrome backdrop-saturate-[180%] backdrop-blur-[20px] border-b border-chrome-border max-[1024px]:flex-wrap max-[1024px]:px-4 max-[1024px]:pt-4 max-[1024px]:pb-3 max-[768px]:gap-2 max-[768px]:px-3 max-[768px]:py-2.5 max-[768px]:bg-background max-[768px]:backdrop-blur-none max-[768px]:backdrop-saturate-100',
+        'yacd-page-header sticky top-0 z-10 flex items-center gap-3 px-8 pt-5 pb-[15px] bg-chrome backdrop-saturate-[180%] backdrop-blur-[20px] border-b border-chrome-border max-[1024px]:flex-wrap max-[1024px]:px-4 max-[1024px]:pt-4 max-[1024px]:pb-3 max-[768px]:gap-2 max-[768px]:px-3 max-[768px]:py-2.5 max-[768px]:bg-background max-[768px]:backdrop-blur-none max-[768px]:backdrop-saturate-100',
         className,
       )}
     >
@@ -169,7 +169,7 @@ type ButtonVariant = 'ghost' | 'primary' | 'danger' | 'paused';
 
 const variantClass: Record<ButtonVariant, string> = {
   ghost: 'bg-card border-border text-foreground hover:border-primary hover:text-primary',
-  primary: 'bg-primary text-white hover:not-disabled:brightness-108 disabled:cursor-default',
+  primary: 'bg-primary text-primary-foreground hover:not-disabled:brightness-108 disabled:cursor-default',
   danger: 'bg-destructive text-white hover:brightness-108',
   paused: 'bg-warn-soft text-warn border-transparent',
 };
@@ -228,7 +228,7 @@ export function HeaderIconButton({
       className={cn(
         'inline-flex items-center justify-center appearance-none size-[38px] rounded-[10px] border cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 max-[768px]:size-[34px]',
         active
-          ? 'bg-primary border-primary text-white hover:text-white'
+          ? 'bg-primary border-primary text-primary-foreground hover:text-primary-foreground'
           : 'border-border bg-card text-muted-foreground hover:border-primary hover:text-primary',
       )}
       onClick={onClick}

@@ -43,6 +43,7 @@ export type StateApp = {
   providerHealthcheckTimeout: number;
   selectedChartStyleIndex: number;
   theme: string;
+  skin: string;
 
   collapsibleIsOpen: Record<string, boolean>;
   proxySortBy: string;

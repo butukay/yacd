@@ -219,7 +219,7 @@ export function MobileColumnFilter({
         >
           <Filter size={15} fill={activeCount > 0 ? 'currentColor' : 'none'} />
           {activeCount > 0 ? (
-            <span className="absolute -top-[5px] -right-[5px] min-w-[15px] h-[15px] px-[3px] rounded-lg bg-primary text-white text-[9px] font-bold leading-[15px] text-center">
+            <span className="absolute -top-[5px] -right-[5px] min-w-[15px] h-[15px] px-[3px] rounded-lg bg-primary text-primary-foreground text-[9px] font-bold leading-[15px] text-center">
               {activeCount}
             </span>
           ) : null}

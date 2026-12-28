@@ -68,7 +68,7 @@ export default function TrafficCard({ apiConfig, selectedChartStyleIndex }: Prop
   const displayedUp = hovered ? hovered.up : (latest?.up ?? 0);
 
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-separator bg-card p-5 shadow-card md:col-span-2">
+    <section className="flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card md:col-span-2">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="m-0 text-base font-bold text-foreground-strong">

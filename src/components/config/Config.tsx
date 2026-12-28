@@ -34,13 +34,14 @@ import { ClashGeneralConfig, TabTitleConfig } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
 import { FontSettings } from './FontSettings';
+import { SkinSettings } from './SkinSettings';
 import { TabTitleSettings } from './TabTitleSettings';
 
-const YACD_REPO_URL = 'https://github.com/metacubex/yacd';
+const YACD_REPO_URL = 'https://github.com/butukay/yacd';
 
 const rootClass =
   'mx-auto flex max-w-[1000px] flex-col gap-6 px-5 py-[30px] max-[768px]:px-2.5 max-[768px]:py-[15px]';
-const cardClass = 'mb-6 rounded-xl border border-border bg-card p-6 shadow-card';
+const cardClass = 'mb-6 rounded-card border border-border bg-card p-6 shadow-card';
 const sectionTitleClass =
   'mb-[15px] flex items-center gap-2.5 py-2.5 text-[1.1rem] font-bold text-foreground-strong';
 const sectionClass =
@@ -356,6 +357,8 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
             {t('dashboard')}
           </div>
           <div className={sectionClass}>
+            <SkinSettings />
+
             <div>
               <div className={labelClass}>{t('lang')}</div>
               <div>

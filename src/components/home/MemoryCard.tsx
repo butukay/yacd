@@ -25,7 +25,7 @@ export default function MemoryCard({ apiConfig, selectedChartStyleIndex }: Props
   const { value, unit } = splitBytes(hovered ? hovered.inuse : latest);
 
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-separator bg-card p-5 shadow-card">
+    <section className="flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card">
       <h2 className="m-0 text-base font-bold text-foreground-strong">{t('Memory Usage')}</h2>
       <p className="mt-0.5 mb-0 text-[0.8125rem] tabular-nums text-muted-foreground">
         {hovered ? formatClockTime(hovered.time) : t('current_process_memory')}

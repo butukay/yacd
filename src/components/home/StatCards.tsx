@@ -22,7 +22,7 @@ type StatCardProps = {
 
 function StatCard({ label, value, unit, meta, dotColor, isLoading }: StatCardProps) {
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-separator bg-card p-5 shadow-card">
+    <section className="flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card">
       <span className="text-[0.8125rem] font-medium text-muted-foreground">{label}</span>
       <div className="mt-2.5 flex items-baseline gap-1.5 text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums text-foreground-strong">
         {isLoading ? (

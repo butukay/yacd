@@ -15,7 +15,10 @@
 }
 
 :root {
-  --font-ui: var(--font-ui-custom, system-ui, -apple-system, 'Segoe UI', Roboto);
+  --skin-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto;
+  --skin-font-mono: 'Roboto Mono', ui-monospace, Menlo, Consolas;
+
+  --font-ui: var(--font-ui-custom, var(--skin-font-sans));
   --font-cjk: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC';
 
   /* Native flag-capable emoji fonts precede Twemoji Flags so only Windows falls back to it. */
@@ -23,8 +26,7 @@
   --font-emoji: var(--font-emoji-system);
 
   --app-font-sans: var(--font-ui), var(--font-cjk), sans-serif, var(--font-emoji);
-  --app-font-mono:
-    'Roboto Mono', ui-monospace, Menlo, Consolas, var(--font-cjk), monospace, var(--font-emoji);
+  --app-font-mono: var(--skin-font-mono), var(--font-cjk), monospace, var(--font-emoji);
 }
 
 :root[data-emoji-font='twemoji'] {

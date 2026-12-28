@@ -59,7 +59,7 @@ export function useChartTheme(): ChartTheme {
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'style'],
+      attributeFilter: ['data-theme', 'data-resolved-theme', 'data-skin', 'style'],
     });
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');

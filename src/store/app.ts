@@ -4,18 +4,28 @@ import { selectAtom } from 'jotai/utils';
 import { DEFAULT_LATENCY_TEST_URL, PROVIDER_HEALTHCHECK_TIMEOUT } from '~/misc/constants';
 import { loadState, saveState } from '~/misc/storage';
 import { trimTrailingSlash } from '~/misc/utils';
+import {
+  isSkinPreference,
+  resolveColorScheme,
+  resolveSkin,
+  SKIN_META,
+  type ResolvedSkin,
+  type SkinPreference,
+  type ThemePreference,
+} from '~/modules/skin';
 import { StateApp, TabTitleConfig, TITLE_SEGMENT_KINDS } from '~/store/types';
 import type { ClashAPIConfig } from '~/types';
 
 const store = getDefaultStore();
 
 const rootEl = document.documentElement;
-type ThemeType = 'dark' | 'light' | 'auto';
+type ThemeType = ThemePreference;
 
-const THEME_COLOR_DARK = '#111827';
-const THEME_COLOR_LIGHT = '#eef2f6';
+let currentThemePreference: ThemeType = 'auto';
+let currentSkinPreference: SkinPreference = 'auto';
 
-function syncThemeColorMeta(theme: ThemeType) {
+function syncThemeColorMeta(theme: ThemeType, resolvedSkin: ResolvedSkin) {
+  const palette = SKIN_META[resolvedSkin].themeColor;
   const darkMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"][media*="dark"]',
   );
@@ -23,22 +33,33 @@ function syncThemeColorMeta(theme: ThemeType) {
     'meta[name="theme-color"][media*="light"]',
   );
   if (darkMeta) {
-    darkMeta.content = theme === 'light' ? THEME_COLOR_LIGHT : THEME_COLOR_DARK;
+    darkMeta.content = theme === 'light' ? palette.light : palette.dark;
   }
   if (lightMeta) {
-    lightMeta.content = theme === 'dark' ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
+    lightMeta.content = theme === 'dark' ? palette.dark : palette.light;
   }
 }
 
-function setTheme(theme: ThemeType = 'light') {
-  if (theme === 'auto') {
-    rootEl.setAttribute('data-theme', 'auto');
-  } else if (theme === 'dark') {
-    rootEl.setAttribute('data-theme', 'dark');
-  } else {
-    rootEl.setAttribute('data-theme', 'light');
-  }
-  syncThemeColorMeta(theme);
+function applyAppearance(theme: ThemeType = 'auto', skin: SkinPreference = 'auto') {
+  currentThemePreference = theme;
+  currentSkinPreference = skin;
+
+  const resolvedSkin = resolveSkin(skin);
+  const resolvedScheme = resolveColorScheme(theme);
+
+  rootEl.setAttribute('data-theme', theme);
+  rootEl.setAttribute('data-resolved-theme', resolvedScheme);
+  rootEl.setAttribute('data-skin', resolvedSkin);
+  syncThemeColorMeta(theme, resolvedSkin);
+}
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  darkMedia.addEventListener('change', () => {
+    if (currentThemePreference === 'auto') {
+      applyAppearance(currentThemePreference, currentSkinPreference);
+    }
+  });
 }
 
 const defaultClashAPIConfig = {
@@ -58,6 +79,7 @@ const defaultState: StateApp = {
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
   selectedChartStyleIndex: 0,
   theme: 'auto',
+  skin: 'auto',
 
   collapsibleIsOpen: {},
   // how proxies are sorted in a group or provider
@@ -189,14 +211,20 @@ function createInitialAppState(): StateApp {
     applyBackendQueryString(s, query, !persisted);
   }
 
-  if (query.theme === 'dark' || query.theme === 'light') {
+  if (query.theme === 'dark' || query.theme === 'light' || query.theme === 'auto') {
     s.theme = query.theme;
+  }
+  const skinParam = query.skin ?? query.style;
+  if (isSkinPreference(skinParam)) {
+    s.skin = skinParam;
+  } else if (!isSkinPreference(s.skin)) {
+    s.skin = 'auto';
   }
   if (query.title) {
     document.title = decodeURIComponent(query.title);
   }
-  // set initial theme
-  setTheme(s.theme as ThemeType);
+  // set initial theme and skin
+  applyAppearance(s.theme as ThemeType, s.skin as SkinPreference);
   return s;
 }
 
@@ -211,6 +239,11 @@ export const clashAPIConfigAtom = atom((get) => {
   return app.clashAPIConfigs[app.selectedClashAPIConfigIndex];
 });
 export const themeAtom = atom((get) => get(appStateAtom).theme);
+export const skinAtom = atom((get) => {
+  const raw = get(appStateAtom).skin;
+  return isSkinPreference(raw) ? raw : 'auto';
+});
+export const resolvedSkinAtom = atom((get) => resolveSkin(get(skinAtom)));
 export const selectedChartStyleIndexAtom = atom((get) => get(appStateAtom).selectedChartStyleIndex);
 export const collapsibleIsOpenAtom = atom((get) => get(appStateAtom).collapsibleIsOpen);
 export const logStreamingPausedAtom = atom((get) => get(appStateAtom).logStreamingPaused);
@@ -373,10 +406,18 @@ export function updateClashAPIConfig(prevConfig: ClashAPIConfig, nextConfig: Cla
 }
 
 export function switchTheme(nextTheme = 'auto') {
-  const currentTheme = store.get(appStateAtom).theme;
-  if (currentTheme === nextTheme) return;
-  setTheme(nextTheme as ThemeType);
-  commitAppState((prev) => ({ ...prev, theme: nextTheme }));
+  const prev = store.get(appStateAtom);
+  if (prev.theme === nextTheme) return;
+  const skin = isSkinPreference(prev.skin) ? prev.skin : 'auto';
+  applyAppearance(nextTheme as ThemeType, skin);
+  commitAppState((state) => ({ ...state, theme: nextTheme }));
+}
+
+export function switchSkin(nextSkin: SkinPreference = 'auto') {
+  const prev = store.get(appStateAtom);
+  if (prev.skin === nextSkin) return;
+  applyAppearance(prev.theme as ThemeType, nextSkin);
+  commitAppState((state) => ({ ...state, skin: nextSkin }));
 }
 
 export function selectChartStyleIndex(selectedChartStyleIndex: number | string) {
