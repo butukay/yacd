@@ -1,0 +1,627 @@
+/* LuCI Bootstrap */
+:root[data-skin='openwrt'] {
+  --skin-font-sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --skin-font-mono: 'Roboto Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+  --border-radius: 3px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --luci-blue: #0099e5;
+  --fg-on-primary: #fff;
+  --bg-modal: var(--bg-card);
+  --bg-tooltip: var(--bg-card);
+  --bc-tooltip: var(--bd-card);
+  --bd-chrome: var(--bd-card);
+  --bg-toggle-selected: var(--bg-card);
+  --bg-udp-soft: var(--bg-accent-soft);
+  --fg-udp: var(--fg-accent-soft);
+  --app-shadow-card: none;
+  --app-shadow-segment: none;
+  --app-shadow-popover: 0 3px 8px rgb(0 0 0 / 18%);
+}
+
+:root[data-skin='openwrt'][data-resolved-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f5f5f5;
+  --bg-card: #ffffff;
+  --bd-card: #d4d4d4;
+  --fg-app: #333333;
+  --fg-muted: #666666;
+  --fg-strong: #222222;
+  --accent-primary: #0069d6;
+  --bg-input: #fff;
+  --bd-input: #bbb;
+  --bg-toggle: #aaa;
+  --bd-separator: #ddd;
+  --bg-badge: #eee;
+  --fg-badge: #555;
+  --bg-accent-soft: #e6f2ff;
+  --fg-accent-soft: #0069d6;
+  --bg-node-active: #eef6ff;
+  --bg-hover-soft: #e9f4ff;
+  --bg-track: #eee;
+  --bg-chrome: #ffffff;
+  --fg-success: #46a546;
+  --bg-success-soft: #e7f5e7;
+  --fg-danger: #c43c35;
+  --bg-danger-soft: #fcebea;
+  --fg-warn: #f89406;
+  --bg-warn-soft: #fff3dc;
+  --luci-navbar: #222222;
+  --luci-section-head: #f0f0f0;
+  --luci-stripe: #f9f9f9;
+  --luci-button: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+  --luci-button-border: #bfbfbf;
+  --luci-input-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+}
+
+:root[data-skin='openwrt'][data-resolved-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #1c1c1c;
+  --bg-card: #252525;
+  --bd-card: #3c3c3c;
+  --fg-app: #d4d4d4;
+  --fg-muted: #999999;
+  --fg-strong: #efefef;
+  --accent-primary: #0099e5;
+  --bg-input: #1d1d1d;
+  --bd-input: #505050;
+  --bg-toggle: #555;
+  --bd-separator: #3c3c3c;
+  --bg-badge: #383838;
+  --fg-badge: #ccc;
+  --bg-accent-soft: #143b50;
+  --fg-accent-soft: #58c3f8;
+  --bg-node-active: #173a4b;
+  --bg-hover-soft: #263d49;
+  --bg-track: #303030;
+  --bg-chrome: #222222;
+  --fg-success: #46c263;
+  --bg-success-soft: #243d2b;
+  --fg-danger: #e05252;
+  --bg-danger-soft: #472929;
+  --fg-warn: #f0ad4e;
+  --bg-warn-soft: #453722;
+  --luci-navbar: #141414;
+  --luci-section-head: #303030;
+  --luci-stripe: #292929;
+  --luci-button: #2e2e2e;
+  --luci-button-border: #4a4a4a;
+  --luci-input-shadow: none;
+}
+
+:root[data-skin='openwrt'] {
+  .luci-shell {
+    --luci-gutter: 16px;
+    font-size: 13px;
+  }
+
+  /* Only the content pane scrolls. Keep the menu and the controls on the same baseline. */
+  .luci-navbar {
+    padding-top: env(safe-area-inset-top);
+    background: var(--luci-navbar);
+    color: #ccc;
+    border-bottom: 2px solid var(--luci-blue);
+  }
+
+  .luci-bar {
+    padding-inline: var(--luci-gutter);
+    gap: 16px;
+  }
+
+  .luci-brand {
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+
+  .luci-brand span {
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--luci-blue);
+  }
+
+  .luci-nav {
+    scrollbar-width: none;
+  }
+
+  .luci-nav a {
+    flex: none;
+    padding: 0 clamp(9px, 1vw, 16px);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 46px;
+    white-space: nowrap;
+  }
+
+  .luci-nav a:hover,
+  .luci-nav a:focus-visible {
+    color: #fff;
+    background: #333;
+  }
+
+  .luci-nav a[aria-current] {
+    color: #fff;
+    background: #080808;
+    box-shadow: inset 0 -3px var(--luci-blue);
+  }
+
+  .luci-navbar a:focus-visible {
+    outline: 2px solid var(--luci-blue);
+    outline-offset: -2px;
+  }
+
+  .luci-tools {
+    flex: none;
+    gap: 8px;
+  }
+
+  .luci-status {
+    padding: 3px 6px;
+    color: white;
+    background: #666;
+    border-radius: 3px;
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 14px;
+    white-space: nowrap;
+    text-shadow: 0 -1px rgb(0 0 0 / 20%);
+  }
+
+  .luci-status[data-status='connected'] {
+    background: color-mix(in srgb, var(--fg-success), black 32%);
+  }
+
+  .luci-status[data-status='unreachable'] {
+    background: color-mix(in srgb, var(--fg-danger), black 15%);
+  }
+
+  .luci-backend {
+    width: clamp(120px, 13vw, 190px);
+  }
+
+  .luci-backend button,
+  .luci-tools > .group {
+    height: 30px;
+    border: 1px solid #494949;
+    border-radius: 3px;
+    background: #2d2d2d;
+    color: #eee;
+  }
+
+  .luci-backend button {
+    padding: 0 7px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .luci-tools > .group {
+    width: 30px;
+  }
+
+  .luci-tools svg {
+    width: 16px;
+    height: 16px;
+    color: #ddd;
+  }
+
+  .luci-tools :is(button, .group):hover {
+    background: #393939;
+    border-color: #666;
+  }
+
+  .luci-tools :is(button[aria-expanded='true'], .group:focus-within) {
+    border-color: var(--luci-blue);
+  }
+
+  .luci-version {
+    max-width: 16ch;
+    font-size: 11px;
+  }
+
+  @media (max-width: 1024px) {
+    .luci-version {
+      display: none;
+    }
+
+    .luci-bar {
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 769px) and (max-width: 900px), (max-width: 440px) {
+    .luci-backend {
+      width: 44px;
+    }
+
+    .luci-backend .truncate {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .luci-shell {
+      --luci-gutter: 10px;
+    }
+
+    .luci-bar {
+      flex-wrap: wrap;
+      gap: 0;
+      padding: 0;
+    }
+
+    .luci-brand {
+      padding-inline-start: var(--luci-gutter);
+      font-size: 18px;
+      line-height: 44px;
+    }
+
+    .luci-tools {
+      gap: 5px;
+      padding-inline-end: var(--luci-gutter);
+    }
+
+    .luci-nav {
+      order: 1;
+      flex-basis: 100%;
+      border-top: 1px solid #373737;
+    }
+
+    .luci-nav a {
+      flex-grow: 1;
+      padding-inline: 8px;
+      line-height: 38px;
+      text-align: center;
+    }
+  }
+
+  /* Shared controls and overlays */
+  :is(button, input, select, .bg-badge, .shadow-popover, .yacd-select option, [role='dialog']) {
+    border-radius: var(--border-radius);
+  }
+
+  [class*='backdrop-blur'] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .yacd-page-header {
+    padding: 8px var(--luci-gutter);
+    gap: 8px;
+    background: var(--bg-chrome);
+    border-bottom: 1px solid var(--bd-chrome);
+  }
+
+  .luci-content h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: 30px;
+  }
+
+  .yacd-header-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--luci-button-border);
+    border-radius: 3px;
+    background: var(--luci-section-head);
+  }
+
+  .yacd-header-tabs [role='tab'] {
+    padding: 5px 10px;
+    font-size: 13px;
+    line-height: 18px;
+    border-radius: 0;
+  }
+
+  .yacd-header-tabs [role='tab'] + [role='tab'] {
+    border-inline-start: 1px solid var(--bd-card);
+  }
+
+  .yacd-header-tabs [aria-selected='true'] {
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  .yacd-header-tabs-indicator {
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-card);
+    box-shadow: inset 0 2px var(--accent-primary);
+    transition: none;
+  }
+
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-page-header button:not([role='tab'])) {
+    border: 1px solid var(--luci-button-border);
+    border-radius: 3px;
+    background: var(--luci-button);
+    color: var(--fg-app);
+    font-size: 13px;
+    line-height: 18px;
+
+    &:is(.yacd-btn-primary, .bg-primary) {
+      background: var(--accent-primary);
+      color: var(--fg-on-primary);
+      font-weight: 600;
+      border-color: color-mix(in srgb, var(--accent-primary), black 18%);
+    }
+
+    &.bg-destructive {
+      background: var(--fg-danger);
+      color: #fff;
+      border-color: color-mix(in srgb, var(--fg-danger), black 18%);
+    }
+
+    &.bg-warn-soft {
+      background: var(--bg-warn-soft);
+      border-color: var(--fg-warn);
+    }
+
+    &:enabled:hover {
+      border-color: var(--fg-muted);
+      filter: brightness(0.96);
+    }
+
+    &:enabled:active {
+      box-shadow: inset 0 2px 3px rgb(0 0 0 / 18%);
+    }
+  }
+
+  .yacd-btn {
+    padding: 5px 10px;
+  }
+
+  .yacd-ui-btn {
+    height: 30px;
+  }
+
+  .yacd-header-btn,
+  .yacd-page-header button[title] {
+    width: 30px;
+    height: 30px;
+  }
+
+  :is(.yacd-input, .yacd-select, .yacd-header-search input) {
+    height: 30px;
+    border: 1px solid var(--bd-input);
+    border-radius: 3px;
+    background-color: var(--bg-input);
+    box-shadow: var(--luci-input-shadow);
+    font-size: 13px;
+
+    &:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--bg-accent-soft);
+    }
+  }
+
+  .yacd-input,
+  .yacd-select {
+    padding-inline-start: 9px;
+  }
+
+  .yacd-switch {
+    width: 38px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--bg-toggle);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 20%);
+  }
+
+  .yacd-switch:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .yacd-switch-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    translate: 2px 0;
+  }
+
+  .yacd-switch[data-checked] {
+    background: var(--accent-primary);
+  }
+
+  .yacd-switch[data-checked] .yacd-switch-thumb {
+    translate: 20px 0;
+  }
+
+  /* CBI section boxes and title bars */
+  .luci-content[data-page='/home'] > div,
+  .luci-content[data-page='/configs'] :has(> .yacd-config-card) {
+    max-width: 1360px;
+    padding: 12px var(--luci-gutter);
+    gap: 12px;
+  }
+
+  .luci-content[data-page='/home'] header {
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--bd-card);
+  }
+
+  .luci-content[data-page='/home'] .grid {
+    gap: 12px;
+  }
+
+  .yacd-card {
+    --section-pad: 12px;
+    padding: var(--section-pad);
+    border: 1px solid var(--bd-card);
+    border-radius: 3px;
+    background: var(--bg-card);
+    box-shadow: none;
+  }
+
+  .yacd-config-card > :first-child,
+  .yacd-proxy-card > [aria-expanded],
+  .yacd-stat-card > :first-child,
+  .yacd-memory-card > h2,
+  .yacd-traffic-card > :first-child {
+    margin: calc(-1 * var(--section-pad)) calc(-1 * var(--section-pad)) 0;
+    padding: 6px var(--section-pad);
+    color: var(--fg-strong);
+    background-color: var(--luci-section-head);
+    border-radius: 2px 2px 0 0;
+    border-bottom: 1px solid var(--bd-card);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .yacd-traffic-card h2,
+  .yacd-proxy-card > [aria-expanded] > span:first-child {
+    font-size: 14px;
+  }
+
+  .yacd-traffic-card > :first-child {
+    gap: 8px;
+    font-weight: 400;
+  }
+
+  .yacd-memory-card > h2 {
+    margin-bottom: 6px;
+  }
+
+  .yacd-card .text-4xl {
+    font-size: 26px;
+    letter-spacing: normal;
+    font-weight: 600;
+  }
+
+  .yacd-stat-card > :last-child {
+    margin-top: 6px;
+  }
+
+  .yacd-config-card {
+    margin: 0;
+  }
+
+  .yacd-config-card > .grid {
+    padding-top: 12px;
+    gap: 12px 20px;
+  }
+
+  .yacd-config-card .uppercase {
+    padding-block: 0 4px;
+    color: var(--fg-app);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .yacd-config-card .h-10:has(> .yacd-switch) {
+    height: 30px;
+  }
+
+  .luci-content[data-page='/proxies'] .yacd-page-header + div {
+    padding: 10px var(--luci-gutter);
+  }
+
+  .yacd-proxy-card {
+    --section-pad: 9px;
+  }
+
+  .yacd-proxy-card > [aria-expanded] {
+    padding-block: 4px;
+    outline-offset: -2px;
+  }
+
+  .yacd-proxy-card > [aria-expanded]:hover {
+    background: var(--bg-hover-soft);
+  }
+
+  .yacd-proxy-card .grid > [tabindex] {
+    padding: 6px 8px;
+    gap: 2px;
+    border-radius: 3px;
+  }
+
+  .yacd-proxy-card .bg-node-active {
+    box-shadow: inset 3px 0 var(--accent-primary);
+  }
+
+  .luci-content[data-page='/connections'] .yacd-page-header + .grid {
+    gap: 6px;
+    padding: 10px var(--luci-gutter) 0;
+  }
+
+  .luci-content[data-page='/connections'] .grid > .shadow-card {
+    gap: 0;
+    padding: 6px 8px;
+  }
+
+  /* Keep the item sizes used by react-window. Only the table chrome changes height. */
+  .luci-content:is([data-page='/rules'], [data-page='/connections'], [data-page='/logs']) {
+    .yacd-page-header ~ .flex-1 {
+      margin: 10px var(--luci-gutter);
+    }
+
+    .shadow-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bd-card);
+      border-radius: 3px;
+    }
+
+    .shadow-card > .grid.border-b,
+    [role='row'] {
+      height: 32px;
+      background: var(--luci-section-head);
+      color: var(--fg-strong);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    [role='row'] > .text-muted-foreground {
+      color: var(--fg-strong);
+    }
+
+    .shadow-card > .border-t {
+      height: 28px;
+      background: var(--luci-section-head);
+    }
+
+    :is([role='list'], .overflow-y-auto) > .border-b:nth-child(even):not(:hover) {
+      background: var(--luci-stripe);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .luci-content h1 {
+      font-size: 17px;
+    }
+
+    .yacd-page-header {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .yacd-header-tabs [role='tab'] {
+      padding-inline: 7px;
+      font-size: 12px;
+    }
+
+    .yacd-page-header button[title] {
+      width: 34px;
+      height: 34px;
+    }
+
+    .luci-content[data-page='/connections'] .grid > .shadow-card {
+      padding-inline: 4px;
+      overflow: hidden;
+    }
+
+    .luci-content[data-page='/connections'] .grid > .shadow-card > div {
+      flex-wrap: wrap;
+      gap: 0 3px;
+    }
+  }
+}

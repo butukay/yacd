@@ -1,20 +1,9 @@
-import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
-import {
-  HashRouter,
-  Navigate,
-  Route,
-  RouteObject,
-  Routes,
-  useLocation,
-  useRoutes,
-} from 'react-router-dom';
+import { HashRouter, Navigate, Route, RouteObject, Routes, useRoutes } from 'react-router-dom';
 
-import SideBar from '~/app/SideBar';
+import { SkinShell } from '~/app/SkinShell';
 import { Head } from '~/components/shared/Head';
 import Loading from '~/components/shared/Loading';
-import { cn } from '~/lib/utils';
-import { resolvedSkinAtom } from '~/store/app';
 
 import BackendPage from '../pages/BackendPage';
 import ConfigPage from '../pages/ConfigPage';
@@ -40,31 +29,19 @@ const routes = [
 
 function DashboardRouter() {
   const page = useRoutes(routes);
-  const { pathname } = useLocation();
-  const resolvedSkin = useAtomValue(resolvedSkinAtom);
-  const isIphone = resolvedSkin === 'iphone';
   return (
     <>
       <APIDiscoveryContainer />
-      <SideBar />
-      <div
-        key={pathname}
-        className={cn(
-          'min-w-0 grow overflow-auto opacity-100 transition-opacity duration-200 ease-out [scrollbar-gutter:stable] starting:opacity-0 motion-reduce:transition-none',
-          isIphone
-            ? 'max-[768px]:pt-[env(safe-area-inset-top)] max-[768px]:pb-[calc(86px+env(safe-area-inset-bottom))]'
-            : 'max-[768px]:pt-[calc(64px+env(safe-area-inset-top))] max-[768px]:pb-0',
-        )}
-      >
+      <SkinShell>
         <Suspense fallback={<Loading />}>{page}</Suspense>
-      </div>
+      </SkinShell>
     </>
   );
 }
 
 export function AppRouter() {
   return (
-    <div className="fixed inset-0 flex bg-background text-foreground max-[768px]:flex-col">
+    <div className="fixed inset-0 bg-background text-foreground">
       <Head />
       <Suspense fallback={<Loading />}>
         <HashRouter>

@@ -54,7 +54,7 @@ export function HeaderTabs({
   return (
     <div
       className={cn(
-        'relative flex items-center gap-0.5 p-1 rounded-xl bg-secondary shrink-0 max-[768px]:p-0 max-[768px]:gap-1 max-[768px]:bg-transparent',
+        'yacd-header-tabs relative flex items-center gap-0.5 p-1 rounded-xl bg-secondary shrink-0 max-[768px]:p-0 max-[768px]:gap-1 max-[768px]:bg-transparent',
         className,
       )}
       role="tablist"
@@ -62,7 +62,7 @@ export function HeaderTabs({
       ref={containerRef}
     >
       <div
-        className="pointer-events-none absolute top-0 left-0 z-0 box-border opacity-0 will-change-transform rounded-[9px] bg-card shadow-segment max-[768px]:border max-[768px]:border-border data-[animate=true]:transition-[transform,width,height] data-[animate=true]:duration-[280ms] data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:data-[animate=true]:transition-none"
+        className="yacd-header-tabs-indicator pointer-events-none absolute top-0 left-0 z-0 box-border opacity-0 will-change-transform rounded-[9px] bg-card shadow-segment max-[768px]:border max-[768px]:border-border data-[animate=true]:transition-[transform,width,height] data-[animate=true]:duration-[280ms] data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:data-[animate=true]:transition-none"
         ref={indicatorRef}
         aria-hidden="true"
       />
@@ -126,7 +126,7 @@ export function HeaderSearch({
   className?: string;
 }) {
   return (
-    <div className={cn(searchContainerClass, className)}>
+    <div className={cn('yacd-header-search', searchContainerClass, className)}>
       <Search
         size={15}
         className="absolute left-[13px] text-muted-foreground pointer-events-none max-[768px]:left-[11px]"
@@ -195,7 +195,7 @@ export function HeaderButton({
     <button
       type="button"
       className={cn(
-        'inline-flex items-center justify-center appearance-none size-[38px] p-0 rounded-[10px] border border-transparent cursor-pointer transition-[background-color,border-color,color,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 max-[768px]:size-[34px]',
+        'yacd-header-btn inline-flex items-center justify-center appearance-none size-[38px] p-0 rounded-[10px] border border-transparent cursor-pointer transition-[background-color,border-color,color,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 max-[768px]:size-[34px]',
         variantClass[variant],
         busy && 'opacity-75',
       )}

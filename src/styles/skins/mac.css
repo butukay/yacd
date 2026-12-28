@@ -1,0 +1,466 @@
+/* ==========================================================================
+   SKIN: macOS (Sonoma/Sequoia AppKit vibrancy & classic macOS blue)
+   ========================================================================== */
+:root[data-skin='mac'] {
+  --skin-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui;
+  --skin-font-mono: 'SF Mono', Menlo, ui-monospace, 'Roboto Mono';
+  --border-radius: 10px;
+  --sidebar-indicator-radius: 6px;
+  --mac-focus: 0 0 0 3px rgba(10, 132, 255, 0.32);
+  --mac-control-height: 28px;
+}
+
+:root[data-skin='mac'][data-resolved-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #1e1e1e;
+  --bg-card: #262627;
+  --bd-card: rgba(255, 255, 255, 0.09);
+  --fg-app: #e5e5e7;
+  --fg-muted: #98989d;
+  --fg-strong: #ffffff;
+  --accent-primary: #0a84ff;
+  --fg-on-primary: #ffffff;
+  --bg-input: #313133;
+  --bd-input: rgba(255, 255, 255, 0.13);
+  --bg-toggle: #3a3a3c;
+  --bg-toggle-selected: #606063;
+  --bd-separator: rgba(255, 255, 255, 0.08);
+  --bg-modal: #282829;
+  --bg-tooltip: #2c2c2e;
+  --bc-tooltip: rgba(255, 255, 255, 0.12);
+  --app-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --bg-badge: rgba(255, 255, 255, 0.07);
+  --fg-badge: #aeaeb2;
+  --bg-accent-soft: rgba(59, 114, 201, 0.24);
+  --fg-accent-soft: #7ab3ff;
+  --bg-node-active: rgba(59, 114, 201, 0.2);
+  --bg-hover-soft: rgba(255, 255, 255, 0.06);
+  --bg-track: #19191a;
+  --app-shadow-popover: 0 18px 40px -8px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --app-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.45);
+
+  --bg-chrome: rgba(42, 42, 44, 0.84);
+  --bd-chrome: rgba(255, 255, 255, 0.09);
+  --bg-sidebar-active: #3b72c9;
+  --fg-sidebar-active: #ffffff;
+  --shadow-sidebar-active: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  --fg-success: #30d158;
+  --bg-success-soft: rgba(48, 209, 88, 0.15);
+  --fg-danger: #ff453a;
+  --bg-danger-soft: rgba(255, 69, 58, 0.16);
+  --fg-warn: #ffd60a;
+  --bg-warn-soft: rgba(255, 214, 10, 0.15);
+  --bg-udp-soft: rgba(191, 90, 242, 0.18);
+  --fg-udp: #cc80ff;
+
+  --color-bg-sidebar: #2c2c2e;
+  --mac-sidebar: rgba(38, 38, 40, 0.84);
+  --mac-button: linear-gradient(180deg, #434346, #363639);
+  --mac-primary: linear-gradient(180deg, #2494ff, #0074ed);
+  --mac-bevel: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --mac-inset: inset 0 1px 2px rgba(0, 0, 0, 0.24);
+  --mac-switch: #636366;
+  --card-hover-border-lightness: #5a93ec;
+}
+
+:root[data-skin='mac'][data-resolved-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f5f5f7;
+  --bg-card: #ffffff;
+  --bd-card: rgba(0, 0, 0, 0.08);
+  --fg-app: #2c2c2e;
+  --fg-muted: #6e6e73;
+  --fg-strong: #1d1d1f;
+  --accent-primary: #007aff;
+  --fg-on-primary: #ffffff;
+  --bg-input: #ffffff;
+  --bd-input: rgba(0, 0, 0, 0.14);
+  --bg-toggle: #e5e5ea;
+  --bg-toggle-selected: #ffffff;
+  --bd-separator: rgba(0, 0, 0, 0.07);
+  --bg-modal: #ffffff;
+  --bg-tooltip: #ffffff;
+  --bc-tooltip: rgba(0, 0, 0, 0.1);
+  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --bg-badge: #f0f0f2;
+  --fg-badge: #6e6e73;
+  --bg-accent-soft: rgba(0, 122, 255, 0.12);
+  --fg-accent-soft: #0066d6;
+  --bg-node-active: rgba(0, 122, 255, 0.1);
+  --bg-hover-soft: rgba(0, 0, 0, 0.045);
+  --bg-track: #ececee;
+  --app-shadow-popover: 0 14px 32px -6px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --app-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+  --bg-chrome: rgba(236, 236, 238, 0.84);
+  --bd-chrome: rgba(0, 0, 0, 0.08);
+  --bg-sidebar-active: #007aff;
+  --fg-sidebar-active: #ffffff;
+  --shadow-sidebar-active: 0 1px 2px rgba(0, 122, 255, 0.25);
+
+  --fg-success: #248a3d;
+  --bg-success-soft: rgba(36, 138, 61, 0.12);
+  --fg-danger: #d70015;
+  --bg-danger-soft: rgba(215, 0, 21, 0.12);
+  --fg-warn: #b25000;
+  --bg-warn-soft: rgba(178, 80, 0, 0.13);
+  --bg-udp-soft: rgba(137, 68, 171, 0.12);
+  --fg-udp: #8944ab;
+
+  --color-bg-sidebar: #ececee;
+  --mac-sidebar: rgba(235, 235, 238, 0.84);
+  --mac-button: #fff;
+  --mac-primary: linear-gradient(180deg, #1990ff, #0071ed);
+  --mac-bevel: 0 0.5px 1.5px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  --mac-inset: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+  --mac-switch: #c7c7cc;
+  --card-hover-border-lightness: #007aff;
+}
+
+/* Split view. The whole sidebar scrolls on short windows so the footer never covers a row. */
+:root[data-skin='mac'] .mac-sidebar {
+  width: 220px;
+  padding: 0 10px 12px;
+  background: var(--mac-sidebar);
+  border-right: 1px solid var(--bd-chrome);
+  backdrop-filter: blur(32px) saturate(180%);
+}
+
+:root[data-skin='mac'] .mac-identity {
+  min-height: 68px;
+}
+
+:root[data-skin='mac'] .mac-status {
+  background: var(--fg-muted);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-skin='mac'] .mac-status[data-status='connected'] {
+  background: var(--fg-success);
+}
+
+:root[data-skin='mac'] .mac-status[data-status='unreachable'] {
+  background: var(--fg-danger);
+}
+
+:root[data-skin='mac'] .mac-nav {
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+:root[data-skin='mac'] .mac-nav a {
+  height: 32px;
+  padding-inline: 10px;
+  border-radius: var(--sidebar-indicator-radius);
+}
+
+:root[data-skin='mac'] .mac-nav a:not([aria-current]):hover {
+  background: var(--bg-hover-soft);
+}
+
+:root[data-skin='mac'] .mac-nav a[aria-current] {
+  color: var(--fg-sidebar-active);
+}
+
+:root[data-skin='mac'] .mac-selection {
+  border-radius: var(--sidebar-indicator-radius);
+  background: var(--bg-sidebar-active);
+  box-shadow: var(--shadow-sidebar-active);
+}
+
+:root[data-skin='mac'] .mac-footer {
+  border-top: 1px solid var(--bd-chrome);
+  padding: 12px 3px 0;
+}
+
+:root[data-skin='mac'] .mac-footer button[aria-haspopup] {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--mac-button);
+  box-shadow: var(--mac-bevel);
+  font-size: 12px;
+}
+
+:root[data-skin='mac'] .mac-utilities > div {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+}
+
+:root[data-skin='mac'] .mac-utilities > div:hover {
+  background: var(--bg-hover-soft);
+}
+
+:root[data-skin='mac'] .mac-utilities svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Group boxes and toolbar */
+:root[data-skin='mac'] .yacd-card {
+  border: 1px solid var(--bd-card);
+  border-radius: var(--border-radius);
+  background: var(--bg-card);
+  box-shadow: var(--app-shadow-card);
+}
+
+:root[data-skin='mac'] .yacd-config-card {
+  margin-bottom: 0;
+  padding: 16px 18px;
+}
+
+:root[data-skin='mac'] .yacd-config-card .uppercase {
+  padding-block: 4px 6px;
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:root[data-skin='mac'] .yacd-config-card > div:first-child {
+  margin-bottom: 10px;
+  padding-block: 0 12px;
+  border-bottom: 1px solid var(--bd-separator);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-skin='mac'] :is(.yacd-stat-card, .yacd-memory-card, .yacd-traffic-card) {
+  padding: 16px;
+}
+
+:root[data-skin='mac'] :is(.yacd-stat-card, .yacd-memory-card) > .tabular-nums.items-baseline {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+:root[data-skin='mac'] .yacd-page-header {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 54px;
+  padding-block: 12px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--bd-chrome);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+:root[data-skin='mac'] .yacd-page-header h1 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+:root[data-skin='mac'] .yacd-header-tabs {
+  max-width: 100%;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--bg-toggle);
+  box-shadow: var(--mac-inset);
+}
+
+:root[data-skin='mac'] .yacd-header-tabs [role='tab'] {
+  min-width: 0;
+  overflow: hidden;
+  min-height: calc(var(--mac-control-height) - 4px);
+  padding: 2px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+:root[data-skin='mac'] .yacd-header-tabs-indicator {
+  border: 0;
+  border-radius: 5px;
+  background: var(--bg-toggle-selected);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+    var(--app-shadow-segment);
+}
+
+:root[data-skin='mac'] .yacd-header-tabs [aria-selected='true'] span {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* HeaderIconButton shares the toolbar button geometry but has no yacd-header-btn class. */
+:root[data-skin='mac'] :is(.yacd-header-btn, .yacd-page-header button[aria-label]) {
+  width: var(--mac-control-height);
+  height: var(--mac-control-height);
+}
+
+:root[data-skin='mac'] :is(.yacd-btn, .yacd-ui-btn) {
+  min-height: var(--mac-control-height);
+  padding-block: 3px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+:root[data-skin='mac']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .yacd-page-header button[aria-label]) {
+  border-radius: 6px;
+  border-color: transparent;
+}
+
+:root[data-skin='mac']
+  :is(.yacd-ui-btn, .yacd-header-btn, .yacd-page-header button[aria-label]):is(
+    .bg-card,
+    .bg-secondary
+  ) {
+  color: var(--fg-app);
+  background: var(--mac-button);
+  box-shadow: var(--mac-bevel);
+}
+
+:root[data-skin='mac']
+  :is(
+    .yacd-btn-primary,
+    .yacd-ui-btn.bg-primary,
+    .yacd-header-btn.bg-primary,
+    .yacd-page-header button.bg-primary
+  ) {
+  color: var(--fg-on-primary);
+  background: var(--mac-primary);
+  box-shadow: var(--mac-bevel);
+}
+
+:root[data-skin='mac'] :is(.yacd-ui-btn, .yacd-header-btn).bg-destructive {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent), var(--fg-danger);
+  box-shadow: var(--mac-bevel);
+}
+
+:root[data-skin='mac']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-page-header button[aria-label]):enabled:hover {
+  filter: brightness(1.06);
+}
+
+:root[data-skin='mac']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-page-header button[aria-label]):enabled:active {
+  filter: brightness(0.9);
+}
+
+:root[data-skin='mac']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-page-header button[aria-label]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Fields and pop-up menus. Preserve the shared select's double-chevron image. */
+:root[data-skin='mac'] :is(.yacd-input, .yacd-select, .yacd-header-search input) {
+  height: var(--mac-control-height);
+  border: 1px solid var(--bd-input);
+  border-radius: 6px;
+  background-color: var(--bg-input);
+  box-shadow: var(--mac-inset);
+  font-size: 13px;
+}
+
+:root[data-skin='mac'] :is(.yacd-input, .yacd-select) {
+  padding-left: 9px;
+}
+
+:root[data-skin='mac'] .yacd-header-search input {
+  padding-left: 29px;
+}
+
+:root[data-skin='mac'] .yacd-header-search > svg {
+  left: 8px;
+}
+
+:root[data-skin='mac'] :is(.yacd-input, .yacd-select, .yacd-header-search input):focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--mac-focus), var(--mac-inset);
+}
+
+:root[data-skin='mac'] .yacd-switch {
+  width: 38px;
+  height: 22px;
+  background: var(--mac-switch);
+  box-shadow: var(--mac-inset);
+}
+
+:root[data-skin='mac'] .yacd-switch[data-checked] {
+  background: var(--accent-primary);
+}
+
+:root[data-skin='mac'] .yacd-switch:focus-visible {
+  box-shadow: var(--mac-focus);
+}
+
+:root[data-skin='mac'] .yacd-switch-thumb {
+  width: 18px;
+  height: 18px;
+  translate: 2px 0;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-skin='mac'] .yacd-switch[data-checked] .yacd-switch-thumb {
+  translate: 18px 0;
+}
+
+@media (width <= 768px) {
+  :root[data-skin='mac'] {
+    --sidebar-indicator-radius: 8px;
+    --mac-control-height: 34px;
+  }
+
+  :root[data-skin='mac'] .mac-shell {
+    flex-direction: column;
+  }
+
+  :root[data-skin='mac'] .mac-sidebar {
+    width: auto;
+    margin: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px
+      max(12px, env(safe-area-inset-left));
+    padding: 4px;
+    border: 1px solid var(--bd-chrome);
+    border-radius: 13px;
+    box-shadow: var(--app-shadow-card);
+  }
+
+  :root[data-skin='mac'] :is(.mac-identity, .mac-section, .mac-footer, .mac-nav a span) {
+    display: none;
+  }
+
+  :root[data-skin='mac'] .mac-nav {
+    flex-direction: row;
+    margin: 0;
+  }
+
+  :root[data-skin='mac'] .mac-nav a {
+    flex: 1;
+    justify-content: center;
+    height: 40px;
+    padding: 0;
+  }
+
+  :root[data-skin='mac'] .mac-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  :root[data-skin='mac'] .yacd-page-header {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  :root[data-skin='mac'] .yacd-header-tabs [role='tab'] {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='mac'] :is(.yacd-switch, .yacd-switch-thumb) {
+    transition: none;
+  }
+}

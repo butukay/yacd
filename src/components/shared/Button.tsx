@@ -44,10 +44,10 @@ function Button(props: ButtonProps, ref: React.Ref<HTMLButtonElement>) {
     [isLoading, onClick],
   );
   const btnClassName = cn(
-    'appearance-none outline-none select-none relative cursor-pointer inline-flex items-center justify-center rounded-full border text-[0.75em] px-[7px] py-1 min-[30em]:text-[small] min-[30em]:px-3 min-[30em]:py-1.5 transition-[color,background-color,border-color,box-shadow] duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-accent-soft disabled:opacity-50',
+    'yacd-btn appearance-none outline-none select-none relative cursor-pointer inline-flex items-center justify-center rounded-full border text-[0.75em] px-[7px] py-1 min-[30em]:text-[small] min-[30em]:px-3 min-[30em]:py-1.5 transition-[color,background-color,border-color,box-shadow] duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-accent-soft disabled:opacity-50',
     kind === 'minimal'
-      ? 'border-transparent bg-transparent text-foreground hover:not-disabled:text-primary hover:not-disabled:bg-accent hover:not-disabled:border-transparent'
-      : 'text-foreground bg-card border-border hover:not-disabled:text-primary hover:not-disabled:border-primary',
+      ? 'yacd-btn-minimal border-transparent bg-transparent text-foreground hover:not-disabled:text-primary hover:not-disabled:bg-accent hover:not-disabled:border-transparent'
+      : 'yacd-btn-primary text-foreground bg-card border-border hover:not-disabled:text-primary hover:not-disabled:border-primary',
     className,
   );
   return (

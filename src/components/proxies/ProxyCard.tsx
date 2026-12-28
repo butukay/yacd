@@ -28,7 +28,7 @@ function countAvailableProxies(names: string[], delay: DelayMapping): number {
 /** 代理组 / 提供商卡片的外壳 */
 export function ProxyCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-3.5 py-3 bg-card border border-border rounded-[14px] shadow-card transition-[border-color,box-shadow] duration-200">
+    <div className="yacd-card yacd-proxy-card px-3.5 py-3 bg-card border border-border rounded-card shadow-card transition-[border-color,box-shadow] duration-200">
       {children}
     </div>
   );

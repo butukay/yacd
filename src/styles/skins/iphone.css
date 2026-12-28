@@ -1,0 +1,536 @@
+/* ==========================================================================
+   SKIN: iPhone / iOS (Apple HIG, OLED dark + grouped light, glass tab bar)
+   ========================================================================== */
+:root[data-skin='iphone'] {
+  --skin-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui;
+  --skin-font-mono: 'SF Mono', ui-monospace, Menlo, 'Roboto Mono';
+  --border-radius: 16px;
+  --sidebar-indicator-radius: 12px;
+  --fg-sidebar-active: var(--accent-primary);
+  --bg-sidebar-mobile-active: var(--bg-sidebar-active);
+  --ios-spring: cubic-bezier(0.25, 1.15, 0.35, 1);
+}
+
+:root[data-skin='iphone'][data-resolved-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #000000;
+  --bg-card: #1c1c1e;
+  --bd-card: var(--bd-separator);
+  --fg-app: #f2f2f7;
+  --fg-muted: #8e8e93;
+  --fg-strong: #ffffff;
+  --accent-primary: #0a84ff;
+  --fg-on-primary: #ffffff;
+  --bg-input: #2c2c2e;
+  --bd-input: rgba(84, 84, 88, 0.65);
+  --bg-toggle: rgba(120, 120, 128, 0.36);
+  --ios-segment: rgba(118, 118, 128, 0.24);
+  --ios-search: var(--ios-segment);
+  --ios-glint: rgba(255, 255, 255, 0.19);
+  --ios-glass: rgba(44, 44, 46, 0.72);
+  --bg-toggle-selected: #636366;
+  --bd-separator: rgba(84, 84, 88, 0.45);
+  --bg-modal: #1c1c1e;
+  --bg-tooltip: #2c2c2e;
+  --bc-tooltip: rgba(84, 84, 88, 0.55);
+  --app-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+
+  --bg-badge: #2c2c2e;
+  --fg-badge: #aeaeb2;
+  --bg-accent-soft: rgba(10, 132, 255, 0.2);
+  --fg-accent-soft: #409cff;
+  --bg-node-active: rgba(10, 132, 255, 0.16);
+  --bg-hover-soft: rgba(255, 255, 255, 0.08);
+  --bg-track: #2c2c2e;
+  --app-shadow-popover:
+    0 20px 44px -10px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --app-shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.16);
+
+  --bg-chrome: rgba(28, 28, 30, 0.76);
+  --bd-chrome: rgba(255, 255, 255, 0.1);
+  --bg-sidebar-active: rgba(10, 132, 255, 0.22);
+
+  --fg-success: #30d158;
+  --bg-success-soft: rgba(48, 209, 88, 0.18);
+  --fg-danger: #ff453a;
+  --bg-danger-soft: rgba(255, 69, 58, 0.18);
+  --fg-warn: #ff9f0a;
+  --bg-warn-soft: rgba(255, 159, 10, 0.18);
+  --bg-udp-soft: rgba(191, 90, 242, 0.2);
+  --fg-udp: #bf5af2;
+
+  --color-bg-sidebar: rgba(28, 28, 30, 0.84);
+  --card-hover-border-lightness: #409cff;
+}
+
+:root[data-skin='iphone'][data-resolved-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f2f2f7;
+  --bg-card: #ffffff;
+  --bd-card: var(--bd-separator);
+  --fg-app: #1c1c1e;
+  --fg-muted: #636366;
+  --fg-strong: #000000;
+  --accent-primary: #007aff;
+  --fg-on-primary: #ffffff;
+  --bg-input: #e5e5ea;
+  --bd-input: rgba(60, 60, 67, 0.16);
+  --bg-toggle: rgba(120, 120, 128, 0.16);
+  --ios-segment: rgba(118, 118, 128, 0.16);
+  --ios-search: rgba(118, 118, 128, 0.14);
+  --ios-glint: rgba(255, 255, 255, 0.95);
+  --ios-glass: rgba(255, 255, 255, 0.72);
+  --bg-toggle-selected: #ffffff;
+  --bd-separator: rgba(60, 60, 67, 0.12);
+  --bg-modal: #ffffff;
+  --bg-tooltip: #ffffff;
+  --bc-tooltip: rgba(60, 60, 67, 0.14);
+  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --bg-badge: #f2f2f7;
+  --fg-badge: #636366;
+  --bg-accent-soft: rgba(0, 122, 255, 0.12);
+  --fg-accent-soft: #007aff;
+  --bg-node-active: rgba(0, 122, 255, 0.1);
+  --bg-hover-soft: rgba(0, 0, 0, 0.045);
+  --bg-track: #e5e5ea;
+  --app-shadow-popover: 0 18px 36px -8px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --app-shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.08);
+
+  --bg-chrome: rgba(249, 249, 249, 0.78);
+  --bd-chrome: rgba(60, 60, 67, 0.12);
+  --bg-sidebar-active: rgba(0, 122, 255, 0.14);
+
+  --fg-success: #34c759;
+  --bg-success-soft: rgba(52, 199, 89, 0.14);
+  --fg-danger: #ff3b30;
+  --bg-danger-soft: rgba(255, 59, 48, 0.14);
+  --fg-warn: #ff9500;
+  --bg-warn-soft: rgba(255, 149, 0, 0.15);
+  --bg-udp-soft: rgba(175, 82, 222, 0.14);
+  --fg-udp: #af52de;
+
+  --color-bg-sidebar: rgba(255, 255, 255, 0.84);
+  --card-hover-border-lightness: #007aff;
+}
+
+/* Split view and the shared selection indicator */
+:root[data-skin='iphone'] .ios-shell {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+:root[data-skin='iphone'] .ios-sidebar {
+  margin: 12px 0 12px 12px;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--bd-chrome);
+  border-radius: 24px;
+  background: var(--bg-chrome);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  box-shadow:
+    inset 0 1px var(--ios-glint),
+    0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+:root[data-skin='iphone'] .ios-nav-items {
+  flex-direction: column;
+  gap: 4px;
+}
+
+:root[data-skin='iphone'] .ios-nav-indicator {
+  border-radius: var(--sidebar-indicator-radius);
+  background: var(--bg-sidebar-active);
+}
+
+:root[data-skin='iphone'] .ios-nav-link {
+  min-height: 44px;
+  gap: 12px;
+  padding-inline: 12px;
+  border-radius: var(--sidebar-indicator-radius);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+:root[data-skin='iphone'] .ios-nav-link[aria-current='page'] {
+  color: var(--fg-sidebar-active);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :root[data-skin='iphone'] .ios-nav-link:not([aria-current]):hover {
+    background: var(--bg-hover-soft);
+  }
+}
+
+:root[data-skin='iphone'] .ios-backend button[aria-haspopup='dialog'] {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+:root[data-skin='iphone'] .ios-backend[data-status='checking'] button > span:first-child {
+  opacity: 1;
+  background: var(--fg-warn);
+}
+
+/* Inset groups and toolbar controls */
+:root[data-skin='iphone'] .yacd-card {
+  border: 0.5px solid var(--bd-separator);
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+
+:root[data-skin='iphone'] .yacd-proxy-card {
+  padding: 14px 16px;
+}
+
+:root[data-skin='iphone'] .yacd-config-card {
+  margin-bottom: 0;
+}
+
+:root[data-skin='iphone'] .yacd-config-card > .grid > div:has(> div > .yacd-switch) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+:root[data-skin='iphone'] .yacd-page-header {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  border-bottom-width: 0.5px;
+}
+
+:root[data-skin='iphone'] .yacd-page-header h1 {
+  letter-spacing: -0.03em;
+}
+
+:root[data-skin='iphone'] .yacd-header-tabs {
+  gap: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--ios-segment);
+}
+
+:root[data-skin='iphone'] .yacd-header-tabs [role='tab'] {
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  color: var(--fg-app);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+:root[data-skin='iphone'] .yacd-header-tabs [aria-selected='true'] {
+  color: var(--fg-strong);
+}
+
+/* Counts sit on the selected thumb as well as the translucent track. */
+:root[data-skin='iphone'] .yacd-header-tabs [aria-selected='true'] span {
+  color: inherit;
+}
+
+:root[data-skin='iphone'] .yacd-header-tabs-indicator {
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-toggle-selected);
+  box-shadow: var(--app-shadow-segment);
+}
+
+:root[data-skin='iphone'] .yacd-header-search input {
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ios-search);
+  font: 400 16px/1.25 var(--app-font-sans);
+  letter-spacing: -0.02em;
+  caret-color: var(--accent-primary);
+}
+
+:root[data-skin='iphone'] .yacd-header-search input::placeholder {
+  opacity: 1;
+}
+
+:root[data-skin='iphone'] .yacd-header-search input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+:root[data-skin='iphone'] .yacd-switch {
+  width: 51px;
+  height: 31px;
+  background-color: var(--bg-toggle);
+}
+
+:root[data-skin='iphone'] .yacd-switch[data-checked] {
+  background-color: var(--fg-success);
+}
+
+:root[data-skin='iphone'] .yacd-switch-thumb {
+  width: 27px;
+  height: 27px;
+  background: #ffffff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 3px 1px rgba(0, 0, 0, 0.06);
+  translate: 2px 0;
+  transition: translate 280ms var(--ios-spring);
+}
+
+:root[data-skin='iphone'] .yacd-switch[data-checked] .yacd-switch-thumb {
+  translate: 22px 0;
+}
+
+:root[data-skin='iphone']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .yacd-input, .yacd-select) {
+  border-radius: 12px;
+}
+
+:root[data-skin='iphone'] :is(.yacd-btn-primary, .yacd-ui-btn.bg-card, .yacd-header-btn.bg-card) {
+  background: var(--bg-accent-soft);
+  color: var(--accent-primary);
+  border-color: transparent;
+}
+
+:root[data-skin='iphone']
+  :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .ios-theme, .ios-backend button) {
+  transition:
+    scale 180ms var(--ios-spring),
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms,
+    opacity 150ms,
+    filter 150ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-skin='iphone'] .ios-nav-indicator[data-animate='true'] {
+    transition:
+      transform 320ms var(--ios-spring),
+      width 320ms var(--ios-spring),
+      height 320ms var(--ios-spring);
+  }
+
+  :root[data-skin='iphone'] .ios-nav-link {
+    transition:
+      color 160ms,
+      background-color 160ms;
+  }
+
+  :root[data-skin='iphone'] .ios-nav-link svg {
+    transition: scale 220ms var(--ios-spring);
+  }
+
+  :root[data-skin='iphone'] .ios-nav-link:active svg {
+    scale: 0.9;
+  }
+
+  :root[data-skin='iphone']
+    :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .ios-theme, .ios-backend button):enabled:active {
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin='iphone'] :is(.yacd-switch, .yacd-switch-thumb) {
+    transition: none;
+  }
+}
+
+/* The rules grid reserves 36px for mini switches in other skins. Keep its header
+   and virtualized rows aligned with the full-sized switch in split view. */
+@media (width > 768px) {
+  :root[data-skin='iphone'] [data-page='/rules'] .grid:has(> .col-start-2) {
+    grid-template-columns: 51px 32px 128px minmax(0, 1fr) minmax(120px, 200px) 220px;
+  }
+}
+
+@media (768px < width < 1200px) {
+  :root[data-skin='iphone'] [data-page='/rules'] .grid:has(> .col-start-2) {
+    grid-template-columns: 51px 28px minmax(64px, 1fr) minmax(0, 2fr) minmax(60px, 1fr) minmax(
+        80px,
+        1.25fr
+      );
+    column-gap: 8px;
+    padding-inline: 10px;
+  }
+}
+
+/* In a narrow split view, keep the charts as wide as the content pane. */
+@media (768px < width < 1024px) {
+  :root[data-skin='iphone'] [data-page='/home'] > div {
+    padding-inline: 16px;
+  }
+
+  :root[data-skin='iphone'] :is(.yacd-memory-card, .yacd-traffic-card) {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-skin='iphone'] .yacd-stat-card {
+    padding: 12px;
+  }
+
+  :root[data-skin='iphone'] .yacd-stat-card > div {
+    flex-wrap: wrap;
+  }
+
+  :root[data-skin='iphone'] .yacd-stat-card > .items-baseline {
+    font-size: 24px;
+  }
+}
+
+/* Keep the toolbar outside the scrolling page and the tab bar over it. */
+@media (max-width: 768px) {
+  :root[data-skin='iphone'] .ios-shell {
+    flex-direction: column;
+    padding-block: 0;
+  }
+
+  :root[data-skin='iphone'] .ios-utility,
+  :root[data-skin='iphone'] .yacd-page-header {
+    background: var(--bg-chrome);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  :root[data-skin='iphone'] .ios-utility {
+    padding: calc(4px + env(safe-area-inset-top)) 16px 4px;
+  }
+
+  :root[data-skin='iphone'] .ios-backend button[aria-haspopup='dialog'] {
+    gap: 7px;
+    padding-inline: 13px 10px;
+    border-radius: 100px;
+    background: var(--ios-search);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  :root[data-skin='iphone'] .ios-theme {
+    background: var(--ios-search);
+  }
+
+  :root[data-skin='iphone'] .ios-content {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  :root[data-skin='iphone'] .ios-nav {
+    position: fixed;
+    z-index: 20;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    padding: 5px;
+    border: 1px solid var(--bd-chrome);
+    border-radius: 30px;
+    background: var(--ios-glass);
+    -webkit-backdrop-filter: blur(32px) saturate(210%);
+    backdrop-filter: blur(32px) saturate(210%);
+    box-shadow:
+      inset 0 1px 0 var(--ios-glint),
+      0 2px 5px rgba(0, 0, 0, 0.06),
+      0 10px 28px rgba(0, 0, 0, 0.16);
+  }
+
+  :root[data-skin='iphone'] .ios-nav-items {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  :root[data-skin='iphone'] .ios-nav-indicator {
+    border-radius: 25px;
+    background: var(--bg-sidebar-mobile-active);
+    box-shadow: inset 0 0.5px 0 var(--ios-glint);
+  }
+
+  :root[data-skin='iphone'] .ios-nav-link {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 50px;
+    padding: 0;
+    border-radius: 25px;
+    font-size: 10px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header {
+    gap: 8px;
+    padding: 6px 12px 10px;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header h1 {
+    font-size: 22px;
+  }
+
+  :root[data-skin='iphone'] .yacd-header-tabs {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  :root[data-skin='iphone'] .yacd-header-tabs [role='tab'] {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 6px;
+  }
+
+  :root[data-skin='iphone'] .yacd-header-search {
+    order: 3;
+    min-width: 0;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header:has(.yacd-header-tabs) .yacd-header-search {
+    flex-basis: 100%;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header:has(.yacd-header-tabs) > span[aria-hidden] {
+    display: none;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header .yacd-select {
+    height: 38px;
+  }
+
+  :root[data-skin='iphone'] .yacd-card {
+    padding: 16px;
+  }
+
+  :root[data-skin='iphone'] .yacd-proxy-card {
+    padding: 14px;
+  }
+
+  :root[data-skin='iphone'] .yacd-input {
+    font-size: 16px;
+  }
+
+  :root[data-skin='iphone'] .yacd-config-card > .grid {
+    row-gap: 12px;
+  }
+}
+
+/* A virtualized list needs some height even in landscape or a short window. */
+@media (max-height: 540px) {
+  :root[data-skin='iphone'] .ios-content > .h-full {
+    min-height: 400px;
+  }
+
+  :root[data-skin='iphone'] .yacd-page-header {
+    position: static;
+  }
+}
+
+:root[data-skin='iphone'],
+:root[data-skin='iphone'] * {
+  scrollbar-width: none;
+}
+
+:root[data-skin='iphone']::-webkit-scrollbar,
+:root[data-skin='iphone'] ::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
