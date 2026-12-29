@@ -19,12 +19,12 @@ export type ColumnPreview = { id: string; width: number };
 type Props = {
   column: ConnectionColumn;
   width: number;
-  gap: number;
+  hintId: string;
   onPreview: (preview: ColumnPreview | null) => void;
   onChange: (id: string, width?: number) => void;
 };
 
-export function ColumnResizeHandle({ column, width, gap, onPreview, onChange }: Props) {
+export function ColumnResizeHandle({ column, width, hintId, onPreview, onChange }: Props) {
   const { t } = useTranslation();
   const drag = React.useRef<{ pointerId: number; x: number; width: number } | null>(null);
 
@@ -50,17 +50,14 @@ export function ColumnResizeHandle({ column, width, gap, onPreview, onChange }: 
       role="separator"
       aria-orientation="vertical"
       aria-label={t('resize_column', { column: t(column.labelKey) })}
+      aria-describedby={hintId}
       aria-valuemin={minWidth(column)}
       aria-valuemax={MAX_WIDTH}
       aria-valuenow={Math.round(width)}
-      title={t('resize_column_hint')}
       tabIndex={0}
       className="yacd-column-resize"
-      style={{ right: -gap / 2 }}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || drag.current) return;
-        event.preventDefault();
-        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { pointerId: event.pointerId, x: event.clientX, width };
       }}

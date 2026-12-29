@@ -35,7 +35,8 @@ const CARD_HEIGHT = 120;
 const SCROLLBAR_SIZE = 8;
 // 列间距和行内边距由 JS 施加而非写在样式里：computeWidths 必须把它们算进可用
 // 宽度，两处一旦不同步表格就会横向溢出
-const COLUMN_GAP = 10;
+const MIN_COLUMN_GAP = 10;
+const MAX_COLUMN_GAP = 24;
 const ROW_PADDING_X = 12;
 const GRAPHITE_COMPACT_WIDTH = 1118;
 const MAC_COMPACT_WIDTH = 1058;
@@ -72,7 +73,7 @@ function computeWidths(
   preview: ColumnPreview | null,
 ) {
   const compactMac = skin === 'mac' && containerWidth < MAC_COMPACT_WIDTH;
-  const columnGap = compactMac ? 5 : COLUMN_GAP;
+  const minGap = compactMac ? 5 : MIN_COLUMN_GAP;
   if (skin === 'mac') {
     // Keep room for the sortable traffic columns even with the sidebar expanded.
     const sizes: Record<string, number> = {
@@ -113,7 +114,7 @@ function computeWidths(
       start: 60,
       type: compact ? 70 : 74,
       source: compact ? 90 : 116,
-      host: (compact ? 138 : 184) - PORT_COLUMN.width - columnGap,
+      host: (compact ? 138 : 184) - PORT_COLUMN.width - minGap,
       rule: compact ? 76 : 84,
       chains: compact ? 122 : 144,
       downloadSpeedCurr: compact ? 76 : 82,
@@ -129,13 +130,20 @@ function computeWidths(
       ...(column.kind !== 'host' && hasHost ? { grow: 0 } : {}),
     }));
   }
-  const chrome = Math.max(0, columns.length - 1) * columnGap + ROW_PADDING_X * 2;
   const widths = columns.map((c) => c.width);
   const minTotal = widths.reduce((sum, w) => sum + w, 0);
-  // 列宽之外还要放下 gap 和 padding，可用于列的空间要先把它们扣掉
-  const contentSpace = Math.max(0, containerWidth - SCROLLBAR_SIZE - chrome);
+  // Share spare room between the gutters and the flexible columns. Keep data
+  // widths intact on smaller screens and add the remaining inset to labels only.
+  const gaps = Math.max(0, columns.length - 1);
+  const available = containerWidth - SCROLLBAR_SIZE - ROW_PADDING_X * 2;
+  const spare = Math.max(0, available - minTotal - gaps * minGap);
+  const columnGap = gaps
+    ? Math.min(MAX_COLUMN_GAP, minGap + Math.floor(spare / (2 * gaps)))
+    : minGap;
+  const chrome = gaps * columnGap + ROW_PADDING_X * 2;
+  const headerInset = Math.max(0, (compactMac ? 8 : 11) - columnGap / 2);
 
-  let extra = contentSpace - minTotal;
+  let extra = available - minTotal - gaps * columnGap;
   const pool = new Set(columns.map((c, i) => i).filter((i) => (columns[i].grow ?? 0) > 0));
 
   while (extra > 0.5 && pool.size > 0) {
@@ -174,7 +182,7 @@ function computeWidths(
   const columnsTotal = widths.reduce((sum, w) => sum + w, 0);
   // 列没占满时行仍然铺满容器，这样 hover 背景和分隔线不会只画一半
   const tableWidth = Math.max(columnsTotal + chrome, containerWidth - SCROLLBAR_SIZE);
-  return { widths, tableWidth, columnGap };
+  return { widths, tableWidth, columnGap, headerInset };
 }
 
 const chainBtnBaseClass =
@@ -634,6 +642,7 @@ export default function ConnectionTable({
   const isMobile =
     useMediaQuery('(max-width: 768px)') || (skin === 'mac' && containerWidth < MAC_LIST_WIDTH);
   const headRef = React.useRef<HTMLDivElement>(null);
+  const resizeHintId = React.useId();
   const listRef = useListRef(null);
 
   const locale = getDateFnsLocale(i18n.language);
@@ -648,7 +657,7 @@ export default function ConnectionTable({
     [graphite, visibleColumns],
   );
   const [preview, setPreview] = React.useState<ColumnPreview | null>(null);
-  const { widths, tableWidth, columnGap } = React.useMemo(
+  const { widths, tableWidth, columnGap, headerInset } = React.useMemo(
     () => computeWidths(columns, containerWidth, skin, columnWidths, preview),
     [columns, containerWidth, skin, columnWidths, preview],
   );
@@ -656,6 +665,7 @@ export default function ConnectionTable({
     '--connection-width': `${tableWidth}px`,
     '--connection-tracks': widths.map((width) => `${width}px`).join(' '),
     '--connection-gap': `${columnGap}px`,
+    '--header-inset': `${headerInset}px`,
   } as React.CSSProperties;
 
   const handleClose = React.useCallback(
@@ -817,6 +827,9 @@ export default function ConnectionTable({
             ref={headRef}
             onScroll={syncScroll}
           >
+            <span id={resizeHintId} hidden>
+              {t('resize_column_hint')}
+            </span>
             <div
               className="grid items-center h-[42px]"
               style={{
@@ -889,7 +902,7 @@ export default function ConnectionTable({
                       <ColumnResizeHandle
                         column={column}
                         width={widths[index]}
-                        gap={columnGap}
+                        hintId={resizeHintId}
                         onPreview={setPreview}
                         onChange={setColumnWidth}
                       />
