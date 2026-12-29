@@ -1,4 +1,5 @@
 import { requestVersion } from '~/api/version';
+import { defaultAPIBaseURL, isRouterAPI, usesRouterOrigin } from '~/misc/default-backend';
 import { readErrorMessage } from '~/misc/request-helper';
 import type { ClashAPIConfig } from '~/types';
 
@@ -11,7 +12,7 @@ export type BackendFields = {
   port: string;
 };
 
-export const DEFAULT_BACKEND_FIELDS: BackendFields = {
+export const DEFAULT_BACKEND_FIELDS: BackendFields = splitAPIBaseURL(defaultAPIBaseURL) ?? {
   protocol: 'http',
   host: '127.0.0.1',
   port: '9090',
@@ -78,7 +79,8 @@ export function buildAPIBaseURL({
   }
 
   const hostname = isIPv6(trimmedHost) ? `[${trimmedHost}]` : trimmedHost;
-  return { baseURL: `${protocol}://${hostname}:${trimmedPort}` };
+  const baseURL = `${protocol}://${hostname}:${trimmedPort}`;
+  return { baseURL: isRouterAPI(baseURL) ? defaultAPIBaseURL : baseURL };
 }
 
 // 连不上的地址（被防火墙丢包）fetch 会一直挂着，测试按钮不能无限转圈
@@ -116,6 +118,7 @@ export async function testAPIConfig(apiConfig: ClashAPIConfig): Promise<Connecti
 }
 
 export async function detectEmbeddedAPIBaseURL() {
+  if (usesRouterOrigin) return defaultAPIBaseURL;
   try {
     const res = await fetch('/');
     // 内核设置了 secret 时根路径返回 401，这同样说明当前 origin 就是 API 地址

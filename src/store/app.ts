@@ -2,6 +2,12 @@ import { atom, getDefaultStore } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 
 import { DEFAULT_LATENCY_TEST_URL, PROVIDER_HEALTHCHECK_TIMEOUT } from '~/misc/constants';
+import {
+  defaultAPIBaseURL,
+  isRouterAPI,
+  LOOPBACK_API_URL,
+  usesRouterOrigin,
+} from '~/misc/default-backend';
 import { loadState, saveState } from '~/misc/storage';
 import { trimTrailingSlash } from '~/misc/utils';
 import {
@@ -64,7 +70,7 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
 }
 
 const defaultClashAPIConfig = {
-  baseURL: document.getElementById('app')?.getAttribute('data-base-url') ?? 'http://127.0.0.1:9090',
+  baseURL: defaultAPIBaseURL,
   secret: '',
   addedAt: 0,
 };
@@ -201,6 +207,26 @@ function applyBackendQueryString(s: StateApp, query: Record<string, string>, isF
   consumeBackendQueryString();
 }
 
+// Older archives saved a loopback placeholder even when the user only changed
+// the appearance. Never move a user-added controller or its credentials.
+function migrateRouterDefault(s: StateApp) {
+  if (!usesRouterOrigin || defaultAPIBaseURL === LOOPBACK_API_URL) return;
+  const index = s.clashAPIConfigs.findIndex(
+    (item) => item.baseURL === LOOPBACK_API_URL && !item.addedAt && !item.secret,
+  );
+  if (index === -1) return;
+  const existing = s.clashAPIConfigs.findIndex((item) => isRouterAPI(item.baseURL));
+  if (existing === -1) {
+    s.clashAPIConfigs[index] = defaultClashAPIConfig;
+  } else {
+    const selected =
+      s.selectedClashAPIConfigIndex === index ? existing : s.selectedClashAPIConfigIndex;
+    s.clashAPIConfigs.splice(index, 1);
+    s.selectedClashAPIConfigIndex = selected > index ? selected - 1 : selected;
+  }
+  saveState(s);
+}
+
 function createInitialAppState(): StateApp {
   const persisted = loadState();
   const s: StateApp = {
@@ -209,6 +235,7 @@ function createInitialAppState(): StateApp {
     clashAPIConfigs: [...(persisted?.clashAPIConfigs ?? defaultState.clashAPIConfigs)],
   };
   if (!isTabTitleConfig(s.tabTitle)) s.tabTitle = defaultState.tabTitle;
+  if (persisted) migrateRouterDefault(s);
   const query = parseConfigQueryString();
 
   if (backendQueryKeys.some((key) => query[key])) {
@@ -395,7 +422,11 @@ export function updateClashAPIConfig(prevConfig: ClashAPIConfig, nextConfig: Cla
 
     const clashAPIConfigs = s.clashAPIConfigs.map((item, i) =>
       i === idx
-        ? { baseURL: nextConfig.baseURL, secret: nextConfig.secret, addedAt: item.addedAt }
+        ? {
+            baseURL: nextConfig.baseURL,
+            secret: nextConfig.secret,
+            addedAt: item.addedAt || Date.now(),
+          }
         : item,
     );
     return { ...s, clashAPIConfigs };

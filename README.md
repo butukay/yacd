@@ -18,6 +18,8 @@ Each package includes all four interfaces, light and dark modes, and live traffi
 
 Change the interface in **Config → Interface Style**. Automatic mode follows the browser platform and recognizes LuCI when embedded. Use the OpenWrt package if you want the router interface on every client, including browsers that access the router by IP address.
 
+The OpenWrt package connects to the API on the same origin as the dashboard. For example, opening `http://router.lan/ui/` uses `http://router.lan` for HTTP and `ws://router.lan` for WebSockets. A reverse proxy must also forward API paths and WebSocket upgrades. Saved controllers and explicit URL options take precedence. Switching to the LuCI skin in another package only changes the appearance.
+
 ## Use with sing-box
 
 Set the dashboard URL in your client configuration. For a controller running locally on port 9090, open [the local dashboard](http://127.0.0.1:9090/ui/) once the files are installed.
