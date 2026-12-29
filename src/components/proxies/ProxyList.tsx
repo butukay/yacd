@@ -7,7 +7,7 @@ import { DelayMapping, ProxiesMapping } from '~/store/types';
 import { Proxy, ProxySmall } from './Proxy';
 
 const detailGridBaseClass =
-  'grid gap-2 grid-cols-[repeat(auto-fill,minmax(180px,1fr))] max-[480px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]';
+  'yacd-proxy-nodes grid gap-2 grid-cols-[repeat(auto-fill,minmax(180px,1fr))] max-[480px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]';
 
 type ProxyListProps = {
   all: string[];

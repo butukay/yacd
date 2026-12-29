@@ -5,6 +5,8 @@ import {
   type IChartApi,
   LineStyle,
   type MouseEventParams,
+  type PriceFormatCustom,
+  type IRange,
   PriceScaleMode,
   type Time,
   type UTCTimestamp,
@@ -12,9 +14,9 @@ import {
 import * as React from 'react';
 
 import type { TrafficStream } from '~/api/traffic';
-import { chartStyles } from '~/misc/chart';
 import { addCurvedAreaSeries, type CurvedAreaSeriesApi } from '~/modules/home/curved-area-series';
-import { CHART_WINDOW, useChartTheme } from '~/modules/home/hooks';
+import { CHART_WINDOW, useChartTheme, type ChartTheme } from '~/modules/home/hooks';
+import { seriesStyle } from '~/modules/home/seriesStyle';
 import {
   createSmoothScroller,
   SMOOTH_OVERSCAN,
@@ -47,12 +49,14 @@ type Props = {
   stream: TrafficStream;
   styleIndex: number;
   onHover: (sample: TrafficHoverSample | null) => void;
+  onBoundsChange?: (bounds: [number, number]) => void;
   onFollowChange: (isFollowing: boolean) => void;
   ref?: React.Ref<TrafficChartHandle>;
 };
 
 const COMPACT_MARGIN = 60;
 const AXIS_MIN_WIDTH = 64;
+export const MAC_AXIS_WIDTH = 74;
 
 function readNumericValue(
   seriesData: MouseEventParams<Time>['seriesData'],
@@ -76,13 +80,51 @@ const autoscaleInfoProvider = (
   };
 };
 
+function axisStyle(theme: ChartTheme, color: string) {
+  return {
+    borderColor: theme.graphite?.divider ?? withAlpha(color, 0.3),
+    textColor:
+      theme.graphite || theme.luci || theme.mac
+        ? theme.textColor
+        : toReadableAxisColor(color, theme.isDark),
+  };
+}
+
 const trafficPriceFormat = {
   type: 'custom' as const,
   minMove: 1,
   formatter: (v: number) => formatTrafficRate(logScaleToBytes(v)),
 };
 
-export default function TrafficChart({ stream, styleIndex, onHover, onFollowChange, ref }: Props) {
+// Keep tick labels out of the label band above each independent linear plot.
+function trafficScale(linear: boolean, split: boolean) {
+  if (!linear) return { priceFormat: trafficPriceFormat, autoscaleInfoProvider };
+
+  let maximum = 1000;
+  const priceFormat: PriceFormatCustom = {
+    type: 'custom',
+    minMove: 1,
+    formatter: formatTrafficRate,
+    tickmarksFormatter: (ticks) =>
+      ticks.map((tick) => (!split || tick <= maximum ? formatTrafficRate(tick) : '')),
+  };
+  return {
+    priceFormat,
+    autoscaleInfoProvider(original: Parameters<typeof autoscaleInfoProvider>[0]) {
+      maximum = Math.max(1000, original()?.priceRange?.maxValue ?? 0);
+      return { priceRange: { minValue: 0, maxValue: maximum } };
+    },
+  };
+}
+
+export default function TrafficChart({
+  stream,
+  styleIndex,
+  onHover,
+  onFollowChange,
+  onBoundsChange,
+  ref,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const downSeriesRef = useRef<CurvedAreaSeriesApi | null>(null);
@@ -90,7 +132,13 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
   const scrollerRef = useRef<SmoothScroller | null>(null);
 
   const theme = useChartTheme();
-  const style = chartStyles[styleIndex] || chartStyles[0];
+  const style = React.useMemo(
+    () => ({
+      down: seriesStyle(theme, styleIndex, 'down'),
+      up: seriesStyle(theme, styleIndex, 'up'),
+    }),
+    [theme, styleIndex],
+  );
 
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -117,46 +165,55 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
 
     const initialTheme = themeRef.current;
     const initialStyle = styleRef.current;
-    const downColor = initialStyle.down.borderColor;
-    const upColor = initialStyle.up.borderColor;
-
+    // Both Graphite panes share a single timeline and crosshair. Each has
+    // enough vertical headroom for its own label and live readout.
+    const split = !!initialTheme.graphite;
+    const linear = split || initialTheme.luci || initialTheme.mac;
+    const axisWidth = initialTheme.mac ? MAC_AXIS_WIDTH : AXIS_MIN_WIDTH;
+    const toCoordinate = linear ? (value: number) => value : bytesToLogScale;
+    const fromCoordinate = linear ? (value: number) => value : logScaleToBytes;
     const chart = createChart(container, {
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: initialTheme.textColor,
         fontFamily: initialTheme.fontFamily,
-        fontSize: 11,
+        fontSize: initialTheme.mac ? 12 : 11,
         attributionLogo: false,
+        panes: { enableResize: false, separatorColor: 'transparent' },
       },
       // 双独立对数 Y 轴刻度落点不同，关闭单侧对齐的水平网格线，靠双侧带色标尺读数
       grid: {
         vertLines: { visible: false },
-        horzLines: { visible: false },
+        horzLines: {
+          visible: initialTheme.luci || initialTheme.mac,
+          color: initialTheme.gridColor,
+          style: initialTheme.mac ? LineStyle.LargeDashed : LineStyle.Solid,
+        },
       },
       leftPriceScale: {
         visible: true,
         mode: PriceScaleMode.Normal,
-        borderVisible: true,
-        borderColor: withAlpha(downColor, 0.3),
-        ticksVisible: true,
-        textColor: toReadableAxisColor(downColor, initialTheme.isDark),
+        borderVisible: !linear,
+        ...axisStyle(initialTheme, initialStyle.down.lineColor),
+        ticksVisible: !linear,
         entireTextOnly: true,
-        tickMarkDensity: 2.6,
-        scaleMargins: { top: 0.08, bottom: 0.04 },
-        minimumWidth: AXIS_MIN_WIDTH,
+        tickMarkDensity: split ? 3.3 : 2.6,
+        scaleMargins: initialTheme.mac
+          ? { top: 0.12, bottom: 0.045 }
+          : { top: split ? 0.37 : 0.08, bottom: split ? 0.08 : 0.04 },
+        minimumWidth: axisWidth,
       },
       rightPriceScale: {
-        visible: true,
+        visible: !linear,
         mode: PriceScaleMode.Normal,
         borderVisible: true,
-        borderColor: withAlpha(upColor, 0.3),
-        ticksVisible: true,
-        textColor: toReadableAxisColor(upColor, initialTheme.isDark),
+        ...axisStyle(initialTheme, initialStyle.up.lineColor),
+        ticksVisible: !linear,
         entireTextOnly: true,
         tickMarkDensity: 2.6,
         scaleMargins: { top: 0.08, bottom: 0.04 },
-        minimumWidth: AXIS_MIN_WIDTH,
+        minimumWidth: axisWidth,
       },
       timeScale: {
         visible: true,
@@ -166,12 +223,13 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
         allowBoldLabels: false,
         shiftVisibleRangeOnNewBar: false,
         fixLeftEdge: true,
-        // Keep false so Lightweight Charts does not set needAlignCoordinate on the newest tick
-        // label and pin/jitter it against the right edge; smooth-scroll clamps dragging instead.
+        // The smooth scroller handles the right edge while browsing history.
         fixRightEdge: false,
         lockVisibleTimeRangeOnResize: true,
         rightOffset: 0,
-        tickMarkFormatter: (time: Time) => (typeof time === 'number' ? formatClockTime(time) : ''),
+        // Graphite and Mac render their own time labels over the interactive scale.
+        tickMarkFormatter: (time: Time) =>
+          !split && !initialTheme.mac && typeof time === 'number' ? formatClockTime(time) : '',
       },
       localization: {
         timeFormatter: (time: Time) => (typeof time === 'number' ? formatClockTime(time) : ''),
@@ -183,7 +241,7 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
           color: initialTheme.crosshairColor,
           width: 1,
           style: LineStyle.Dashed,
-          labelVisible: true,
+          labelVisible: !split && !initialTheme.mac,
           labelBackgroundColor: initialTheme.labelBgColor,
         },
         horzLine: { visible: false, labelVisible: false },
@@ -204,39 +262,40 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
 
     const downSeries = addCurvedAreaSeries(chart, {
       priceScaleId: 'left',
-      lineColor: downColor,
-      topColor: withAlpha(downColor, 0.28),
-      bottomColor: withAlpha(downColor, 0.02),
-      lineWidth: 2,
+      ...initialStyle.down,
       priceLineVisible: false,
       lastValueVisible: false,
       crosshairMarkerVisible: true,
       crosshairMarkerRadius: 4,
       crosshairMarkerBorderWidth: 2,
       crosshairMarkerBorderColor: initialTheme.cardBgColor,
-      priceFormat: trafficPriceFormat,
-      autoscaleInfoProvider,
+      ...trafficScale(linear, split),
     });
 
-    const upSeries = addCurvedAreaSeries(chart, {
-      priceScaleId: 'right',
-      lineColor: upColor,
-      topColor: withAlpha(upColor, 0.24),
-      bottomColor: withAlpha(upColor, 0.01),
-      lineWidth: 2,
-      priceLineVisible: false,
-      lastValueVisible: false,
-      crosshairMarkerVisible: true,
-      crosshairMarkerRadius: 4,
-      crosshairMarkerBorderWidth: 2,
-      crosshairMarkerBorderColor: initialTheme.cardBgColor,
-      priceFormat: trafficPriceFormat,
-      autoscaleInfoProvider,
-    });
+    const upSeries = addCurvedAreaSeries(
+      chart,
+      {
+        priceScaleId: linear ? 'left' : 'right',
+        ...initialStyle.up,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: true,
+        crosshairMarkerRadius: 4,
+        crosshairMarkerBorderWidth: 2,
+        crosshairMarkerBorderColor: initialTheme.cardBgColor,
+        ...trafficScale(linear, split),
+      },
+      split ? 1 : 0,
+    );
 
+    if (split) {
+      // The first pane is twice as tall as additional panes by default.
+      const [download, upload] = chart.panes();
+      upload.setStretchFactor(download.getStretchFactor());
+    }
     const scroller = createSmoothScroller(chart, container, {
       windowBars: CHART_WINDOW,
-      fallbackWidth: () => container.clientWidth - AXIS_MIN_WIDTH * 2,
+      fallbackWidth: () => container.clientWidth - axisWidth * (linear ? 1 : 2),
       interactive: true,
       onFollowChange: (following) => onFollowChangeRef.current(following),
     });
@@ -251,8 +310,8 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
 
     const loadAllSamples = () => {
       const targetLen = CHART_WINDOW + SMOOTH_OVERSCAN;
-      const downData = buildPaddedSeries(stream.samples, targetLen, (s) => bytesToLogScale(s.down));
-      const upData = buildPaddedSeries(stream.samples, targetLen, (s) => bytesToLogScale(s.up));
+      const downData = buildPaddedSeries(stream.samples, targetLen, (s) => toCoordinate(s.down));
+      const upData = buildPaddedSeries(stream.samples, targetLen, (s) => toCoordinate(s.up));
       downSeries.setData(downData);
       upSeries.setData(upData);
       plottedCount = downData.length;
@@ -265,6 +324,16 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
     };
 
     loadAllSamples();
+
+    const updateTimeBounds = (range: IRange<Time> | null) => {
+      if (range && typeof range.from === 'number' && typeof range.to === 'number') {
+        onBoundsChange?.([range.from, range.to]);
+      }
+    };
+    if (onBoundsChange) {
+      chart.timeScale().subscribeVisibleTimeRangeChange(updateTimeBounds);
+      updateTimeBounds(chart.timeScale().getVisibleRange());
+    }
 
     let lastHoverTime: number | null = null;
     const handleCrosshair = (param: MouseEventParams<Time>) => {
@@ -281,9 +350,9 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
         return;
       }
 
-      const downLog = readNumericValue(param.seriesData, downSeries);
-      const upLog = readNumericValue(param.seriesData, upSeries);
-      if (downLog === null && upLog === null) {
+      const downValue = readNumericValue(param.seriesData, downSeries);
+      const upValue = readNumericValue(param.seriesData, upSeries);
+      if (downValue === null && upValue === null) {
         if (lastHoverTime !== null) {
           lastHoverTime = null;
           onHoverRef.current(null);
@@ -291,14 +360,14 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
         return;
       }
       // downSeries/upSeries 顺序 update 期间可能出现单侧暂缺的中间回调，跳过以避免悬停读数闪回
-      if (downLog === null || upLog === null) return;
+      if (downValue === null || upValue === null) return;
 
       if (lastHoverTime !== param.time) {
         lastHoverTime = param.time;
         onHoverRef.current({
           time: param.time,
-          down: logScaleToBytes(downLog),
-          up: logScaleToBytes(upLog),
+          down: fromCoordinate(downValue),
+          up: fromCoordinate(upValue),
         });
       }
     };
@@ -312,8 +381,8 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
       }
 
       const t = sample.time as UTCTimestamp;
-      downSeries.update({ time: t, value: bytesToLogScale(sample.down) });
-      upSeries.update({ time: t, value: bytesToLogScale(sample.up) });
+      downSeries.update({ time: t, value: toCoordinate(sample.down) });
+      upSeries.update({ time: t, value: toCoordinate(sample.up) });
       lastPlottedTime = sample.time;
       plottedCount += 1;
       scroller.onBarAppended(plottedCount - 1);
@@ -326,6 +395,7 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
 
     return () => {
       unsubscribe();
+      if (onBoundsChange) chart.timeScale().unsubscribeVisibleTimeRangeChange(updateTimeBounds);
       scroller.destroy();
       chart.unsubscribeCrosshairMove(handleCrosshair);
       chart.remove();
@@ -335,27 +405,20 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
       scrollerRef.current = null;
       onHoverRef.current(null);
     };
-  }, [stream]);
+  }, [stream, onBoundsChange]);
 
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    const downColor = style.down.borderColor;
-    const upColor = style.up.borderColor;
 
     chart.applyOptions({
       layout: {
         textColor: theme.textColor,
         fontFamily: theme.fontFamily,
       },
-      leftPriceScale: {
-        borderColor: withAlpha(downColor, 0.3),
-        textColor: toReadableAxisColor(downColor, theme.isDark),
-      },
-      rightPriceScale: {
-        borderColor: withAlpha(upColor, 0.3),
-        textColor: toReadableAxisColor(upColor, theme.isDark),
-      },
+      grid: { horzLines: { color: theme.gridColor } },
+      leftPriceScale: axisStyle(theme, style.down.lineColor),
+      rightPriceScale: axisStyle(theme, style.up.lineColor),
       crosshair: {
         vertLine: {
           color: theme.crosshairColor,
@@ -365,15 +428,11 @@ export default function TrafficChart({ stream, styleIndex, onHover, onFollowChan
     });
 
     downSeriesRef.current?.applyOptions({
-      lineColor: downColor,
-      topColor: withAlpha(downColor, 0.28),
-      bottomColor: withAlpha(downColor, 0.02),
+      ...style.down,
       crosshairMarkerBorderColor: theme.cardBgColor,
     });
     upSeriesRef.current?.applyOptions({
-      lineColor: upColor,
-      topColor: withAlpha(upColor, 0.24),
-      bottomColor: withAlpha(upColor, 0.01),
+      ...style.up,
       crosshairMarkerBorderColor: theme.cardBgColor,
     });
   }, [theme, style]);

@@ -1,7 +1,7 @@
 {
   "name": "yacd",
   "version": "0.9.0",
-  "description": "Yet another Clash dashboard",
+  "description": "yacd dashboard for sing-box, Clash and mihomo",
   "author": "MetaCubeX (https://github.com/MetaCubeX)",
   "license": "MIT",
   "private": true,
@@ -14,6 +14,7 @@
     "dev": "vite",
     "start": "vite",
     "build": "vite build",
+    "package:dashboards": "bun scripts/package-dashboards.ts",
     "serve": "vite preview",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",

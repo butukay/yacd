@@ -1,9 +1,11 @@
 import { formatDistanceToNow } from 'date-fns';
+import { useAtomValue } from 'jotai';
 import { FileText, Globe, Hash, Link, Shield, Zap } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { RuleExtra } from '~/api/rules';
+import { HighlightedText } from '~/components/shared/HighlightedText';
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
 import SwitchThemed from '~/components/shared/SwitchThemed';
 import { cn } from '~/lib/utils';
@@ -16,6 +18,8 @@ import {
   type PayloadTokenKind,
   type RuleProviderIndex,
 } from '~/modules/rules/utils';
+import { resolvedSkinAtom } from '~/store/app';
+import { ruleFilterText } from '~/store/rules';
 import { ClashAPIConfig } from '~/types';
 
 const proxyColor: Record<string, string> = {
@@ -26,18 +30,20 @@ const proxyColor: Record<string, string> = {
 // Shared grid layout for Rule, RuleListHeader, and RuleSkeleton.
 // Row heights are fixed by RULE_ROW_HEIGHT / RULE_ROW_HEIGHT_NARROW; keep row count in sync.
 const ruleGridClass =
-  'grid grid-cols-[36px_32px_128px_minmax(0,1fr)_minmax(120px,200px)_240px] max-[1200px]:grid-cols-[36px_28px_110px_minmax(0,1fr)_130px_150px] max-[768px]:grid-cols-[24px_auto_minmax(0,1fr)_auto_auto] max-[768px]:content-center max-[768px]:gap-y-1.5 max-[768px]:gap-x-2.5 max-[768px]:px-3 items-center gap-x-3 h-full px-[18px] text-xs transition-colors duration-150';
+  'yacd-rule-grid grid grid-cols-[36px_32px_128px_minmax(0,1fr)_minmax(120px,200px)_240px] max-[1200px]:grid-cols-[36px_28px_110px_minmax(0,1fr)_130px_150px] max-[768px]:grid-cols-[24px_auto_minmax(0,1fr)_auto_auto] max-[768px]:content-center max-[768px]:gap-y-1.5 max-[768px]:gap-x-2.5 max-[768px]:px-3 items-center gap-x-3 h-full px-[18px] text-xs transition-colors duration-150';
 
 const switchAreaClass =
-  'col-start-1 row-start-1 max-[768px]:col-start-5 max-[768px]:row-start-1 max-[768px]:row-span-2 flex items-center';
+  'yacd-rule-toggle col-start-1 row-start-1 max-[768px]:col-start-5 max-[768px]:row-start-1 max-[768px]:row-span-2 flex items-center';
 const indexAreaClass =
-  'col-start-2 row-start-1 max-[768px]:col-start-1 max-[768px]:row-start-1 max-[768px]:row-span-2 max-[768px]:self-start max-[768px]:pt-0.5 max-[768px]:text-left text-muted-foreground text-[0.68rem] font-mono opacity-60 text-right';
-const typeAreaClass = 'col-start-3 row-start-1 max-[768px]:col-start-2 max-[768px]:row-start-2';
+  'yacd-rule-index col-start-2 row-start-1 max-[768px]:col-start-1 max-[768px]:row-start-1 max-[768px]:row-span-2 max-[768px]:self-start max-[768px]:pt-0.5 max-[768px]:text-left text-muted-foreground text-[0.68rem] font-mono opacity-60 text-right';
+const typeAreaClass =
+  'yacd-rule-type col-start-3 row-start-1 max-[768px]:col-start-2 max-[768px]:row-start-2';
 const payloadAreaClass =
-  'col-start-4 row-start-1 max-[768px]:col-start-2 max-[768px]:col-span-3 max-[768px]:row-start-1 flex items-center gap-2.5 min-w-0';
-const proxyAreaClass = 'col-start-5 row-start-1 max-[768px]:col-start-3 max-[768px]:row-start-2';
+  'yacd-rule-payload col-start-4 row-start-1 max-[768px]:col-start-2 max-[768px]:col-span-3 max-[768px]:row-start-1 flex items-center gap-2.5 min-w-0';
+const proxyAreaClass =
+  'yacd-rule-policy col-start-5 row-start-1 max-[768px]:col-start-3 max-[768px]:row-start-2';
 const hitsAreaClass =
-  'col-start-6 row-start-1 max-[768px]:col-start-4 max-[768px]:row-start-2 flex items-center justify-end gap-2 text-muted-foreground cursor-default';
+  'yacd-rule-hits col-start-6 row-start-1 max-[768px]:col-start-4 max-[768px]:row-start-2 flex items-center justify-end gap-2 text-muted-foreground cursor-default';
 
 const tokenClass: Record<PayloadTokenKind, string | undefined> = {
   paren: 'text-muted-foreground opacity-60',
@@ -131,6 +137,10 @@ function FunnelBar({ reachedRatio, hitRatio }: { reachedRatio: number; hitRatio:
 }
 
 function Payload({ payload }: { payload: string }) {
+  const skin = useAtomValue(resolvedSkinAtom);
+  const highlight = skin === 'graphite-lavender' || skin === 'mac';
+  const query = useAtomValue(ruleFilterText);
+  if (highlight && query) return <HighlightedText text={payload} terms={[query.toLowerCase()]} />;
   if (!isLogicPayload(payload)) return <>{payload}</>;
   return (
     <>
@@ -193,6 +203,7 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
           <SwitchThemed
             size="mini"
             name={`rule-${id}`}
+            label={`${t(disabled ? 'rule_enable' : 'rule_disable')} · ${id}`}
             checked={!disabled}
             onChange={(checked: boolean) => toggleRule(id, !checked)}
           />
@@ -230,7 +241,9 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
       <span
         className={cn(proxyAreaClass, 'min-w-0 font-semibold tracking-[0.01em] truncate')}
         title={proxy}
-        style={{ color: proxyColor[proxy] ?? 'var(--color-focus-blue)' }}
+        style={{
+          color: `var(--rule-policy-color, ${proxyColor[proxy] ?? 'var(--color-focus-blue)'})`,
+        }}
       >
         {proxy}
       </span>

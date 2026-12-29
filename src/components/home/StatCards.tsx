@@ -1,3 +1,5 @@
+import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SkeletonText } from '~/components/shared/Skeleton';
@@ -11,20 +13,36 @@ type Props = {
   selectedChartStyleIndex: number;
 };
 
+const statIcons = { download: ArrowDown, upload: ArrowUp, connections: ArrowLeftRight };
+
 type StatCardProps = {
   label: string;
   value: string;
   unit: string;
-  meta: string;
+  meta: ReactNode;
+  kind: keyof typeof statIcons;
   dotColor: string;
   isLoading: boolean;
 };
 
-function StatCard({ label, value, unit, meta, dotColor, isLoading }: StatCardProps) {
+function StatCard({ kind, label, value, unit, meta, dotColor, isLoading }: StatCardProps) {
+  const Icon = statIcons[kind];
   return (
-    <section className="yacd-card yacd-stat-card flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card">
-      <span className="text-[0.8125rem] font-medium text-muted-foreground">{label}</span>
-      <div className="mt-2.5 flex items-baseline gap-1.5 text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums text-foreground-strong">
+    <section
+      data-stat={kind}
+      className="yacd-card yacd-stat-card flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card"
+    >
+      <span className="yacd-stat-label text-[0.8125rem] font-medium text-muted-foreground">
+        <Icon
+          className="yacd-stat-icon hidden"
+          style={{ color: kind === 'connections' ? undefined : dotColor }}
+          size={19}
+          strokeWidth={2.5}
+          aria-hidden
+        />
+        {label}
+      </span>
+      <div className="yacd-kpi mt-2.5 flex items-baseline gap-1.5 text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums text-foreground-strong">
         {isLoading ? (
           <SkeletonText width={112} className="my-[0.1em]" />
         ) : (
@@ -34,7 +52,7 @@ function StatCard({ label, value, unit, meta, dotColor, isLoading }: StatCardPro
           </>
         )}
       </div>
-      <div className="mt-3.5 flex items-center gap-2 text-[0.8125rem] tabular-nums text-muted-foreground">
+      <div className="yacd-stat-meta mt-3.5 flex items-center gap-2 text-[0.8125rem] tabular-nums text-muted-foreground">
         <span
           className="inline-block size-2 shrink-0 rounded-full"
           style={{ backgroundColor: dotColor }}
@@ -57,6 +75,7 @@ export default function StatCards({ apiConfig, selectedChartStyleIndex }: Props)
   return (
     <>
       <StatCard
+        kind="download"
         label={t('Download Total')}
         value={dl.value}
         unit={dl.unit}
@@ -65,6 +84,7 @@ export default function StatCards({ apiConfig, selectedChartStyleIndex }: Props)
         isLoading={isLoading}
       />
       <StatCard
+        kind="upload"
         label={t('Upload Total')}
         value={up.value}
         unit={up.unit}
@@ -73,10 +93,19 @@ export default function StatCards({ apiConfig, selectedChartStyleIndex }: Props)
         isLoading={isLoading}
       />
       <StatCard
+        kind="connections"
         label={t('Active Connections')}
         value={formatCount(connNumber)}
         unit={t('conn_unit')}
-        meta={isLoading ? '' : `TCP ${formatCount(tcpNumber)} · UDP ${formatCount(udpNumber)}`}
+        meta={
+          !isLoading && (
+            <>
+              <span className="yacd-tcp">TCP {formatCount(tcpNumber)}</span>
+              <span> · </span>
+              <span className="yacd-udp">UDP {formatCount(udpNumber)}</span>
+            </>
+          )
+        }
         dotColor="#22c55e"
         isLoading={isLoading}
       />

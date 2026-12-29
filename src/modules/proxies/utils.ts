@@ -150,12 +150,12 @@ export function isSwitchableGroup(proxy: ProxyItem | undefined): boolean {
 }
 
 export function getLatencyColor(number: number | undefined, httpsTest: boolean): string {
-  if (!number || number === 0) return '#909399';
+  if (!number || number === 0) return 'var(--latency-unknown, #909399)';
   const good = httpsTest ? 800 : 200;
   const normal = httpsTest ? 1500 : 500;
-  if (number < good) return '#67c23a';
-  if (number < normal) return '#d4b75c';
-  return '#e67f3c';
+  if (number < good) return 'var(--latency-good, #67c23a)';
+  if (number < normal) return 'var(--latency-normal, #d4b75c)';
+  return 'var(--latency-bad, #e67f3c)';
 }
 
 function filterAvailableProxies(list: string[], delay: DelayMapping) {

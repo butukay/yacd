@@ -1,49 +1,105 @@
-import { Activity, ArrowLeftRight, Globe, ListTree, ScrollText, Settings } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  FileText,
+  Layers,
+  PanelLeft,
+  Settings,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
+import AppLogo from '~/components/shared/AppLogo';
+import { MacToolbarTarget } from '~/components/shared/MacToolbarTarget';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
-import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
+import { useMediaQuery } from '~/hooks/useMediaQuery';
 
-import type { SkinShellProps } from './types';
+import type { NavPageItem, SkinShellProps } from './types';
+
+function ActivityLine() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden>
+      <path
+        d="M2 15 7 9l4.3 4.3L18 5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ConnectionsSymbol() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden>
+      <circle cx="10" cy="4" r="2.6" />
+      <circle cx="3.6" cy="15.7" r="2.6" />
+      <circle cx="16.4" cy="15.7" r="2.6" />
+      <path d="M10 6.6V10M3.6 13.1V12a2 2 0 0 1 2-2h8.8a2 2 0 0 1 2 2v1.1" />
+    </svg>
+  );
+}
 
 const navIcons = {
-  activity: Activity,
-  globe: Globe,
-  command: ListTree,
-  link: ArrowLeftRight,
-  file: ScrollText,
+  activity: ActivityLine,
+  globe: Layers,
+  command: SlidersHorizontal,
+  link: ConnectionsSymbol,
+  file: FileText,
   settings: Settings,
 };
 
-const statusLabel = {
-  checking: 'backend_checking',
-  connected: 'backend_test_ok',
-  unreachable: 'backend_test_unreachable',
-};
+const sections = [
+  { title: 'mac_monitor', paths: ['/home', '/connections', '/logs'] },
+  { title: 'c_network', paths: ['/proxies', '/rules', '/configs'] },
+];
 
-function MacIdentity({ status }: { status: SkinShellProps['backendStatus'] }) {
+// Only navigate to entries visited inside this dashboard. A fresh deep link
+// must never send the user back to an unrelated browser tab or origin.
+function HistoryButtons() {
   const { t } = useTranslation();
-  const label = t(statusLabel[status]);
+  const { key } = useLocation();
+  const action = useNavigationType();
+  const navigate = useNavigate();
+  const [history, setHistory] = useState({ keys: [key], position: 0 });
+
+  useLayoutEffect(() => {
+    setHistory((previous) => {
+      const { keys, position } = previous;
+      if (keys[position] === key) return previous;
+      if (action === 'PUSH')
+        return { keys: [...keys.slice(0, position + 1), key], position: position + 1 };
+      if (action === 'REPLACE') return { keys: keys.with(position, key), position };
+      const index = keys.indexOf(key);
+      return index < 0 ? { keys: [key], position: 0 } : { keys, position: index };
+    });
+  }, [key, action]);
 
   return (
-    <div className="mac-identity flex items-center gap-2.5 px-2.5 text-[17px] font-bold tracking-tight text-foreground-strong">
-      <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true">
-        <path fill="#64818f" d="M1 10Q1 8 3 7L13 1Q15 0 17 1L27 7Q29 8 29 10L15 20Z" />
-        <path fill="#405660" d="M1 9L15 18V32L3 24Q1 23 1 21Z" />
-        <path fill="#506b78" d="M29 9L15 18V32L27 24Q29 23 29 21Z" />
-        <path fill="#e1e8ed" d="M6 5.2L10 2.8L24 12.2L20 14.8Z" />
-        <path fill="#b9c9d4" d="M20 14.8L24 12.2V17L20 19.6Z" />
-      </svg>
-      {t('yacd', 'yacd')}
-      <span
-        role="img"
-        aria-label={label}
-        title={label}
-        data-status={status}
-        className="mac-status size-[7px] rounded-full"
-      />
+    <div className="mac-history">
+      <button
+        type="button"
+        aria-label={t('mac_back')}
+        title={t('mac_back')}
+        disabled={history.position === 0}
+        onClick={() => navigate(-1)}
+      >
+        <ChevronLeft />
+      </button>
+      <button
+        type="button"
+        aria-label={t('mac_forward')}
+        title={t('mac_forward')}
+        disabled={history.position === history.keys.length - 1}
+        onClick={() => navigate(1)}
+      >
+        <ChevronRight />
+      </button>
     </div>
   );
 }
@@ -60,73 +116,144 @@ export function MacShell({
   children,
 }: SkinShellProps) {
   const { t } = useTranslation();
-  const { containerRef, indicatorRef } = useSlidingIndicator('[aria-current="page"]');
+  const narrow = useMediaQuery('(max-width: 860px)');
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const overlay = narrow && drawer;
+  const visible = narrow ? drawer : !collapsed;
+  const label = (page: NavPageItem) => (page.to === '/connections' ? t('Connections') : page.label);
+  const current = pages.find((page) => page.to === currentPath);
   const version =
     coreName && coreVersion && !coreVersion.toLowerCase().startsWith(coreName.toLowerCase())
       ? `${coreName} ${coreVersion}`
       : coreVersion;
+  const menuLabel = t(visible ? 'mac_hide_sidebar' : 'mac_show_sidebar');
+
+  useEffect(() => setDrawer(false), [currentPath, narrow]);
+  useLayoutEffect(() => {
+    if (overlay) sidebar.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+  }, [overlay]);
+  useEffect(() => {
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+      if (event.key === 'Escape' && overlay) {
+        setDrawer(false);
+        requestAnimationFrame(() => toggle.current?.focus());
+      }
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      if (event.key === '\\') {
+        event.preventDefault();
+        if (narrow) setDrawer((value) => !value);
+        else setCollapsed((value) => !value);
+      }
+      if (event.key.toLowerCase() === 'f' && !overlay) {
+        const search = toolbar?.querySelector<HTMLInputElement>('.yacd-header-search input');
+        if (search) {
+          event.preventDefault();
+          search.focus();
+          search.select();
+        }
+      }
+    };
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  }, [narrow, overlay, toolbar]);
 
   return (
-    <div className="mac-shell fixed inset-0 flex bg-background text-foreground">
-      <aside className="mac-sidebar flex shrink-0 flex-col overflow-y-auto">
-        <MacIdentity status={backendStatus} />
-        <h2 className="mac-section mb-1 px-2.5 text-[11px] font-semibold tracking-[0.055em] text-muted-foreground uppercase">
-          {t('dashboard')}
-        </h2>
-        <nav
-          ref={containerRef}
-          aria-label={t('dashboard')}
-          className="mac-nav relative flex shrink-0 gap-0.5"
-        >
-          <div
-            ref={indicatorRef}
-            aria-hidden="true"
-            className="mac-selection pointer-events-none absolute top-0 left-0 opacity-0 data-[animate=true]:transition-[transform,width,height] data-[animate=true]:duration-200 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:data-[animate=true]:transition-none"
-          />
-          {pages.map(({ to, iconId, label }) => {
-            const Icon = navIcons[iconId];
-            return (
-              <Link
-                key={to}
-                to={to}
-                aria-current={currentPath === to ? 'page' : undefined}
-                aria-label={label}
-                title={label}
-                className="relative flex min-w-0 items-center gap-2.5 text-[13px] font-medium no-underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1"
-              >
-                <Icon size={16} strokeWidth={1.9} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">{label}</span>
-              </Link>
-            );
-          })}
+    <div className="mac-shell">
+      {overlay && <div className="mac-backdrop" onClick={() => setDrawer(false)} aria-hidden />}
+      <aside
+        ref={sidebar}
+        className="mac-sidebar"
+        id="mac-sidebar"
+        hidden={!visible}
+        aria-label={t('dashboard')}
+      >
+        <div className="mac-identity">
+          <AppLogo size={27} />
+          {t('app_name')}
+          <button
+            type="button"
+            aria-label={menuLabel}
+            title={menuLabel}
+            aria-controls="mac-sidebar"
+            aria-expanded={visible}
+            onClick={() => {
+              if (narrow) setDrawer(false);
+              else setCollapsed(true);
+              requestAnimationFrame(() => toggle.current?.focus());
+            }}
+          >
+            <ChevronsLeft />
+          </button>
+        </div>
+        <nav className="mac-nav" aria-label={t('dashboard')}>
+          {sections.map(({ title, paths }) => (
+            <section key={title}>
+              <h2>{t(title)}</h2>
+              {paths.map((path) => {
+                const page = pages.find((item) => item.to === path);
+                if (!page) return null;
+                const Icon = navIcons[page.iconId];
+                return (
+                  <Link
+                    key={path}
+                    to={path}
+                    aria-current={currentPath === path ? 'page' : undefined}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      if (path === currentPath) event.preventDefault();
+                      setDrawer(false);
+                    }}
+                  >
+                    <Icon strokeWidth={1.85} aria-hidden />
+                    <span>{label(page)}</span>
+                  </Link>
+                );
+              })}
+            </section>
+          ))}
         </nav>
-
-        <footer className="mac-footer mt-auto flex flex-col gap-2">
+        <footer className="mac-footer">
           <BackendSwitcher
             apiConfigs={apiConfigs}
             selectedIndex={selectedIndex}
             status={backendStatus}
+            subtitle={version}
             onSelect={onSelectBackend}
           />
-          <div className="mac-utilities flex items-center justify-between gap-2">
-            <ThemeSwitcher />
-            {coreVersion && (
-              <span
-                className="truncate rounded-[5px] bg-badge px-1.5 py-0.5 text-[11px] text-badge-foreground tabular-nums"
-                title={version}
-              >
-                {version}
-              </span>
-            )}
-          </div>
         </footer>
       </aside>
 
-      <main
-        key={currentPath}
-        className="min-h-0 min-w-0 flex-1 overflow-auto [scrollbar-gutter:stable]"
-      >
-        {children}
+      <main className="mac-workspace" inert={overlay}>
+        <header className="mac-toolbar">
+          {!visible && (
+            <button
+              className="mac-show-sidebar"
+              type="button"
+              title={menuLabel}
+              ref={toggle}
+              aria-label={menuLabel}
+              aria-expanded={visible}
+              aria-controls="mac-sidebar"
+              onClick={() => (narrow ? setDrawer(true) : setCollapsed(false))}
+            >
+              <PanelLeft />
+            </button>
+          )}
+          <HistoryButtons />
+          <h1>{current ? label(current) : t('dashboard')}</h1>
+          <div className="mac-toolbar-items" ref={setToolbar} />
+          <ThemeSwitcher unifiedIcon />
+        </header>
+        <MacToolbarTarget value={toolbar}>
+          <div key={currentPath} className="mac-content" data-page={currentPath}>
+            {children}
+          </div>
+        </MacToolbarTarget>
       </main>
     </div>
   );

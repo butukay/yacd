@@ -30,7 +30,7 @@ export default function MemoryCard({ apiConfig, selectedChartStyleIndex }: Props
       <p className="mt-0.5 mb-0 text-[0.8125rem] tabular-nums text-muted-foreground">
         {hovered ? formatClockTime(hovered.time) : t('current_process_memory')}
       </p>
-      <div className="mt-2.5 flex items-baseline gap-1.5 text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums text-foreground-strong">
+      <div className="yacd-kpi mt-2.5 flex items-baseline gap-1.5 text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums text-foreground-strong">
         {isLoading ? (
           <SkeletonText width={112} className="my-[0.1em]" />
         ) : (
@@ -40,7 +40,7 @@ export default function MemoryCard({ apiConfig, selectedChartStyleIndex }: Props
           </>
         )}
       </div>
-      <div className="mt-3 h-[108px]">
+      <div className="yacd-memory-plot mt-3 h-[108px]">
         {isLoading ? (
           <Skeleton height="100%" radius={8} />
         ) : (
@@ -52,7 +52,7 @@ export default function MemoryCard({ apiConfig, selectedChartStyleIndex }: Props
           />
         )}
       </div>
-      <div className="mt-4 divide-y divide-separator border-t border-separator">
+      <div className="yacd-memory-footer mt-4 divide-y divide-separator border-t border-separator">
         <div className="flex items-center justify-between gap-3 py-2.5 text-[0.8125rem] text-muted-foreground">
           <span>{t('memory_peak')}</span>
           {isLoading ? (

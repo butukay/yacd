@@ -20,7 +20,7 @@ export function GroupKindFilter({ value, onChange, counts }: Props) {
   const { t } = useTranslation();
   return (
     <div
-      className="flex flex-wrap items-center gap-1 px-8 pt-4 pb-0 max-[1024px]:px-4 max-[1024px]:pt-3 max-[768px]:px-3 max-[768px]:pt-2"
+      className="yacd-group-filter flex flex-wrap items-center gap-1 px-8 pt-4 pb-0 max-[1024px]:px-4 max-[1024px]:pt-3 max-[768px]:px-3 max-[768px]:pt-2"
       role="radiogroup"
       aria-label={t('proxy_groups')}
     >
@@ -41,7 +41,8 @@ export function GroupKindFilter({ value, onChange, counts }: Props) {
             onClick={() => onChange(v)}
           >
             <Icon size={14} aria-hidden />
-            {t(labelKey)}
+            <span className="yacd-kind-label">{t(labelKey)}</span>
+            <span className="yacd-kind-compact hidden">{t(labelKey, { context: 'compact' })}</span>
             <span className="font-mono text-[0.72rem] text-muted-foreground">{counts[v]}</span>
           </button>
         );

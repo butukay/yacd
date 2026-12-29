@@ -184,6 +184,7 @@ export default function Settings({ appConfig }: Props) {
       <Row label={t('prefer_backend_test_url')}>
         <Switch
           name="preferBackendLatencyTestUrl"
+          label={t('prefer_backend_test_url')}
           checked={appConfig.preferBackendLatencyTestUrl}
           onChange={(v: boolean) => updateAppConfig('preferBackendLatencyTestUrl', v)}
         />
@@ -204,6 +205,7 @@ export default function Settings({ appConfig }: Props) {
       <Row label={t('hide_unavail_proxies')}>
         <Switch
           name="hideUnavailableProxies"
+          label={t('hide_unavail_proxies')}
           checked={appConfig.hideUnavailableProxies}
           onChange={(v: boolean) => updateAppConfig('hideUnavailableProxies', v)}
         />
@@ -212,6 +214,7 @@ export default function Settings({ appConfig }: Props) {
       <Row label={t('double_column_layout')}>
         <Switch
           name="proxiesLayout"
+          label={t('double_column_layout')}
           checked={appConfig.proxiesLayout === 'double'}
           onChange={(v: boolean) => updateAppConfig('proxiesLayout', v ? 'double' : 'single')}
         />
@@ -220,6 +223,7 @@ export default function Settings({ appConfig }: Props) {
       <Row label={t('group_by_provider')}>
         <Switch
           name="proxyGroupByProvider"
+          label={t('group_by_provider')}
           checked={appConfig.proxyGroupByProvider}
           onChange={(v: boolean) => updateAppConfig('proxyGroupByProvider', v)}
         />
@@ -231,6 +235,7 @@ export default function Settings({ appConfig }: Props) {
       <Row label={t('auto_close_conns')}>
         <Switch
           name="autoCloseOldConns"
+          label={t('auto_close_conns')}
           checked={appConfig.autoCloseOldConns}
           onChange={(v: boolean) => updateAppConfig('autoCloseOldConns', v)}
         />

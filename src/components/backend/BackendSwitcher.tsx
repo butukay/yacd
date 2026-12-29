@@ -16,6 +16,9 @@ type Props = {
   selectedIndex: number;
   /** Result of GET /version against the backend in use. */
   status: 'checking' | 'connected' | 'unreachable';
+  /** A header can show the full status in place of the dot. */
+  statusIndicator?: React.ReactNode;
+  subtitle?: string;
   /** Called only for a backend other than the one in use. */
   onSelect: (config: ClashAPIConfig) => void;
 };
@@ -31,7 +34,14 @@ const itemClass =
   'w-full flex items-center gap-2.5 py-2 px-2.5 appearance-none border-0 rounded-lg bg-transparent text-foreground font-sans text-sm text-left no-underline cursor-pointer hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2';
 
 /** BackendSwitcher is the sidebar control that lists saved backends and switches between them. */
-export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }: Props) {
+export function BackendSwitcher({
+  apiConfigs,
+  selectedIndex,
+  status,
+  statusIndicator,
+  subtitle,
+  onSelect,
+}: Props) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
@@ -43,8 +53,8 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
     <Popover
       isOpen={isOpen}
       onClose={close}
-      align="left"
-      placement="top"
+      align={statusIndicator ? 'right' : 'left'}
+      placement={statusIndicator ? 'bottom' : 'top'}
       className="flex w-full"
       label={t('switch_backend')}
       trigger={
@@ -60,11 +70,16 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
           aria-expanded={isOpen}
           onClick={toggle}
         >
-          <span className={cn(dotBaseClass, statusClass[status])} />
+          {!statusIndicator && <span className={cn(dotBaseClass, statusClass[status])} />}
           <span className="flex-1 min-w-0 truncate text-left tabular-nums">
             {current ? displayHost(current.baseURL) : ''}
+            {subtitle && (
+              <span className="block truncate" title={subtitle}>
+                {subtitle}
+              </span>
+            )}
           </span>
-          <ChevronsUpDown className="shrink-0 size-4 text-muted-foreground" />
+          {statusIndicator ?? <ChevronsUpDown className="shrink-0 size-4 text-muted-foreground" />}
         </button>
       }
     >

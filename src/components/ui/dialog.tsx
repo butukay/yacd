@@ -30,7 +30,7 @@ export function DialogPopup({
   return (
     <BaseDialog.Popup
       className={cn(
-        'fixed top-1/2 left-1/2 z-[1025] -translate-x-1/2 -translate-y-1/2 max-h-screen overflow-auto outline-none bg-popover text-popover-foreground p-5 rounded-card border border-border shadow-popover transition-[opacity,scale] duration-200 ease-out data-starting-style:opacity-0 data-starting-style:scale-96 data-ending-style:opacity-0 data-ending-style:scale-96 motion-reduce:transition-none',
+        'yacd-dialog fixed top-1/2 left-1/2 z-[1025] -translate-x-1/2 -translate-y-1/2 max-h-screen overflow-auto outline-none bg-popover text-popover-foreground p-5 rounded-card border border-border shadow-popover transition-[opacity,scale] duration-200 ease-out data-starting-style:opacity-0 data-starting-style:scale-96 data-ending-style:opacity-0 data-ending-style:scale-96 motion-reduce:transition-none',
         className,
       )}
       {...props}

@@ -1,9 +1,14 @@
 import { useAtomValue } from 'jotai';
+import { ChevronLeft } from 'lucide-react';
 import * as React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router-dom';
 
 import APIConfig from '~/components/backend/APIConfig';
+import { LuciLayout } from '~/components/shared/LuciLayout';
+import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import {
+  resolvedSkinAtom,
   addClashAPIConfig,
   clashAPIConfigsAtom,
   removeClashAPIConfig,
@@ -11,11 +16,14 @@ import {
   selectedClashAPIConfigIndexAtom,
   updateClashAPIConfig,
 } from '~/store/app';
+import { closeAPIConfigModal } from '~/store/modals';
 import type { ClashAPIConfig } from '~/types';
 
 const { useCallback } = React;
 
 export default function BackendPage() {
+  const { t } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
   const apiConfigs = useAtomValue(clashAPIConfigsAtom);
   const selectedClashAPIConfigIndex = useAtomValue(selectedClashAPIConfigIndexAtom);
 
@@ -29,7 +37,7 @@ export default function BackendPage() {
     [isStandalone],
   );
 
-  return (
+  const form = (
     <APIConfig
       apiConfigs={apiConfigs}
       selectedClashAPIConfigIndex={selectedClashAPIConfigIndex}
@@ -38,5 +46,52 @@ export default function BackendPage() {
       onSelectConfig={handleSelectConfig}
       onUpdateConfig={updateClashAPIConfig}
     />
+  );
+  if (skin === 'mac') {
+    if (!isStandalone) {
+      return (
+        <>
+          {form}
+          <footer className="mac-backend-actions">
+            <ThemeSwitcher />
+            <button
+              type="button"
+              className="yacd-btn yacd-btn-primary"
+              onClick={closeAPIConfigModal}
+            >
+              {t('done')}
+            </button>
+          </footer>
+        </>
+      );
+    }
+    return (
+      <main className="mac-backend-page">
+        <header className="mac-backend-actions">
+          <Link to="/home">
+            <ChevronLeft size={17} aria-hidden="true" />
+            {t('dashboard')}
+          </Link>
+          <ThemeSwitcher />
+        </header>
+        {form}
+      </main>
+    );
+  }
+  if (skin !== 'openwrt') return form;
+  return (
+    <LuciLayout
+      currentPath="/backend"
+      navigation={
+        <Link
+          to={isStandalone ? '/home' : '.'}
+          onClick={isStandalone ? undefined : closeAPIConfigModal}
+        >
+          {t('dashboard')}
+        </Link>
+      }
+    >
+      {form}
+    </LuciLayout>
   );
 }

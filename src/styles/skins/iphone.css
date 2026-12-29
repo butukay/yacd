@@ -1,536 +1,1397 @@
-/* ==========================================================================
-   SKIN: iPhone / iOS (Apple HIG, OLED dark + grouped light, glass tab bar)
-   ========================================================================== */
+/* iOS 27. Surfaces are solid. Only chrome floating over the canvas samples its backdrop. */
 :root[data-skin='iphone'] {
-  --skin-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui;
-  --skin-font-mono: 'SF Mono', ui-monospace, Menlo, 'Roboto Mono';
-  --border-radius: 16px;
-  --sidebar-indicator-radius: 12px;
-  --fg-sidebar-active: var(--accent-primary);
-  --bg-sidebar-mobile-active: var(--bg-sidebar-active);
-  --ios-spring: cubic-bezier(0.25, 1.15, 0.35, 1);
-}
-
-:root[data-skin='iphone'][data-resolved-theme='dark'] {
-  color-scheme: dark;
-  --bg-app: #000000;
-  --bg-card: #1c1c1e;
+  --skin-font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  --skin-font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+  --border-radius: 22px;
+  --ios-gutter: clamp(16px, 2.2vw, 36px);
+  --ios-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --fg-app: var(--fg-strong);
+  --fg-on-primary: #fff;
+  --fg-badge: var(--fg-muted);
   --bd-card: var(--bd-separator);
-  --fg-app: #f2f2f7;
-  --fg-muted: #8e8e93;
-  --fg-strong: #ffffff;
-  --accent-primary: #0a84ff;
-  --fg-on-primary: #ffffff;
-  --bg-input: #2c2c2e;
-  --bd-input: rgba(84, 84, 88, 0.65);
-  --bg-toggle: rgba(120, 120, 128, 0.36);
-  --ios-segment: rgba(118, 118, 128, 0.24);
-  --ios-search: var(--ios-segment);
-  --ios-glint: rgba(255, 255, 255, 0.19);
-  --ios-glass: rgba(44, 44, 46, 0.72);
-  --bg-toggle-selected: #636366;
-  --bd-separator: rgba(84, 84, 88, 0.45);
-  --bg-modal: #1c1c1e;
-  --bg-tooltip: #2c2c2e;
-  --bc-tooltip: rgba(84, 84, 88, 0.55);
-  --app-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-
-  --bg-badge: #2c2c2e;
-  --fg-badge: #aeaeb2;
-  --bg-accent-soft: rgba(10, 132, 255, 0.2);
-  --fg-accent-soft: #409cff;
-  --bg-node-active: rgba(10, 132, 255, 0.16);
-  --bg-hover-soft: rgba(255, 255, 255, 0.08);
-  --bg-track: #2c2c2e;
-  --app-shadow-popover:
-    0 20px 44px -10px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
-  --app-shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.16);
-
-  --bg-chrome: rgba(28, 28, 30, 0.76);
-  --bd-chrome: rgba(255, 255, 255, 0.1);
-  --bg-sidebar-active: rgba(10, 132, 255, 0.22);
-
-  --fg-success: #30d158;
-  --bg-success-soft: rgba(48, 209, 88, 0.18);
-  --fg-danger: #ff453a;
-  --bg-danger-soft: rgba(255, 69, 58, 0.18);
-  --fg-warn: #ff9f0a;
-  --bg-warn-soft: rgba(255, 159, 10, 0.18);
-  --bg-udp-soft: rgba(191, 90, 242, 0.2);
-  --fg-udp: #bf5af2;
-
-  --color-bg-sidebar: rgba(28, 28, 30, 0.84);
-  --card-hover-border-lightness: #409cff;
+  --bd-input: var(--bd-separator);
+  --bg-modal: var(--bg-card);
+  --bg-tooltip: var(--bg-card);
+  --bc-tooltip: var(--bd-separator);
+  --bg-node-active: var(--bg-accent-soft);
+  --bg-track: var(--bg-input);
+  --bg-hover-soft: color-mix(in srgb, var(--fg-strong) 6%, transparent);
+  --app-shadow-card: none;
+  --app-shadow-popover: var(--ios-glass-shadow);
+  --app-shadow-segment: var(--ios-lens-shadow);
+  --color-bg-sidebar: var(--bg-input);
+  --bg-chrome: color-mix(in srgb, var(--bg-app) 94%, transparent);
+  --bd-chrome: var(--ios-rim);
+  --bg-udp-soft: color-mix(in srgb, var(--fg-udp) 13%, transparent);
+  --bg-success-soft: color-mix(in srgb, var(--fg-success) 14%, transparent);
+  --bg-warn-soft: color-mix(in srgb, var(--fg-warn) 15%, transparent);
+  --bg-danger-soft: color-mix(in srgb, var(--fg-danger) 14%, transparent);
+  --latency-good: var(--fg-success);
+  --latency-normal: var(--fg-warn);
+  --latency-bad: var(--fg-danger);
+  --latency-unknown: #8e8e93;
 }
 
 :root[data-skin='iphone'][data-resolved-theme='light'] {
   color-scheme: light;
   --bg-app: #f2f2f7;
-  --bg-card: #ffffff;
-  --bd-card: var(--bd-separator);
-  --fg-app: #1c1c1e;
-  --fg-muted: #636366;
-  --fg-strong: #000000;
-  --accent-primary: #007aff;
-  --fg-on-primary: #ffffff;
+  --bg-card: #fff;
   --bg-input: #e5e5ea;
-  --bd-input: rgba(60, 60, 67, 0.16);
-  --bg-toggle: rgba(120, 120, 128, 0.16);
-  --ios-segment: rgba(118, 118, 128, 0.16);
-  --ios-search: rgba(118, 118, 128, 0.14);
-  --ios-glint: rgba(255, 255, 255, 0.95);
-  --ios-glass: rgba(255, 255, 255, 0.72);
-  --bg-toggle-selected: #ffffff;
-  --bd-separator: rgba(60, 60, 67, 0.12);
-  --bg-modal: #ffffff;
-  --bg-tooltip: #ffffff;
-  --bc-tooltip: rgba(60, 60, 67, 0.14);
-  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-
   --bg-badge: #f2f2f7;
-  --fg-badge: #636366;
-  --bg-accent-soft: rgba(0, 122, 255, 0.12);
-  --fg-accent-soft: #007aff;
-  --bg-node-active: rgba(0, 122, 255, 0.1);
-  --bg-hover-soft: rgba(0, 0, 0, 0.045);
-  --bg-track: #e5e5ea;
-  --app-shadow-popover: 0 18px 36px -8px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-  --app-shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.08);
-
-  --bg-chrome: rgba(249, 249, 249, 0.78);
-  --bd-chrome: rgba(60, 60, 67, 0.12);
-  --bg-sidebar-active: rgba(0, 122, 255, 0.14);
-
+  --bd-separator: rgb(60 60 67 / 14%);
+  --fg-strong: #000;
+  --fg-muted: #636366;
+  --accent-primary: #007aff;
+  --bg-accent-soft: rgb(0 122 255 / 12%);
+  --fg-accent-soft: #005bbd;
   --fg-success: #34c759;
-  --bg-success-soft: rgba(52, 199, 89, 0.14);
-  --fg-danger: #ff3b30;
-  --bg-danger-soft: rgba(255, 59, 48, 0.14);
   --fg-warn: #ff9500;
-  --bg-warn-soft: rgba(255, 149, 0, 0.15);
-  --bg-udp-soft: rgba(175, 82, 222, 0.14);
+  --fg-danger: #ff3b30;
   --fg-udp: #af52de;
-
-  --color-bg-sidebar: rgba(255, 255, 255, 0.84);
-  --card-hover-border-lightness: #007aff;
+  --ios-udp-label: #8030a7;
+  --bg-toggle: rgb(120 120 128 / 16%);
+  --bg-toggle-selected: #fff;
+  --ios-glass: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 78%),
+    rgb(252 252 255 / 69%) 48%,
+    rgb(248 248 252 / 62%)
+  );
+  --ios-rim: rgb(255 255 255 / 85%);
+  --ios-glass-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 95%), inset 0 -0.5px 1px rgb(0 0 0 / 6%),
+    0 10px 28px rgb(0 0 0 / 10%), 0 2px 6px rgb(0 0 0 / 5%);
+  --ios-lens: rgb(255 255 255 / 92%);
+  --ios-lens-shadow: 0 2px 8px rgb(0 0 0 / 8%), inset 0 1px 0 #fff;
 }
 
-/* Split view and the shared selection indicator */
-:root[data-skin='iphone'] .ios-shell {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+:root[data-skin='iphone'][data-resolved-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #000;
+  --bg-card: #1c1c1e;
+  --bg-input: #2c2c2e;
+  --bg-badge: #2c2c2e;
+  --bd-separator: rgb(84 84 88 / 42%);
+  --fg-strong: #fff;
+  --fg-muted: #98989d;
+  --accent-primary: #0a84ff;
+  --bg-accent-soft: rgb(10 132 255 / 20%);
+  --fg-accent-soft: #75baff;
+  --fg-success: #30d158;
+  --fg-warn: #ff9f0a;
+  --fg-danger: #ff453a;
+  --fg-udp: #bf5af2;
+  --ios-udp-label: #df9cff;
+  --bg-toggle: rgb(120 120 128 / 36%);
+  --bg-toggle-selected: #636366;
+  --ios-glass: linear-gradient(
+    180deg,
+    rgb(50 50 56 / 68%),
+    rgb(39 39 44 / 64%) 48%,
+    rgb(28 28 32 / 60%)
+  );
+  --ios-rim: rgb(255 255 255 / 16%);
+  --ios-glass-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 24%), inset 0 -0.5px 1px rgb(0 0 0 / 35%),
+    0 12px 32px rgb(0 0 0 / 48%);
+  --ios-lens: rgb(255 255 255 / 16%);
+  --ios-lens-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), 0 2px 8px rgb(0 0 0 / 25%);
 }
 
-:root[data-skin='iphone'] .ios-sidebar {
-  margin: 12px 0 12px 12px;
-  padding: 14px 12px 12px;
-  border: 1px solid var(--bd-chrome);
-  border-radius: 24px;
-  background: var(--bg-chrome);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  backdrop-filter: blur(32px) saturate(190%);
-  box-shadow:
-    inset 0 1px var(--ios-glint),
-    0 5px 18px rgba(0, 0, 0, 0.06);
-}
-
-:root[data-skin='iphone'] .ios-nav-items {
-  flex-direction: column;
-  gap: 4px;
-}
-
-:root[data-skin='iphone'] .ios-nav-indicator {
-  border-radius: var(--sidebar-indicator-radius);
-  background: var(--bg-sidebar-active);
-}
-
-:root[data-skin='iphone'] .ios-nav-link {
-  min-height: 44px;
-  gap: 12px;
-  padding-inline: 12px;
-  border-radius: var(--sidebar-indicator-radius);
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-
-:root[data-skin='iphone'] .ios-nav-link[aria-current='page'] {
-  color: var(--fg-sidebar-active);
-  font-weight: 600;
-}
-
-@media (hover: hover) {
-  :root[data-skin='iphone'] .ios-nav-link:not([aria-current]):hover {
-    background: var(--bg-hover-soft);
-  }
-}
-
-:root[data-skin='iphone'] .ios-backend button[aria-haspopup='dialog'] {
-  min-height: 44px;
-  border-radius: 12px;
-}
-
-:root[data-skin='iphone'] .ios-backend[data-status='checking'] button > span:first-child {
-  opacity: 1;
-  background: var(--fg-warn);
-}
-
-/* Inset groups and toolbar controls */
-:root[data-skin='iphone'] .yacd-card {
-  border: 0.5px solid var(--bd-separator);
-  border-radius: 16px;
-  background: var(--bg-card);
-}
-
-:root[data-skin='iphone'] .yacd-proxy-card {
-  padding: 14px 16px;
-}
-
-:root[data-skin='iphone'] .yacd-config-card {
-  margin-bottom: 0;
-}
-
-:root[data-skin='iphone'] .yacd-config-card > .grid > div:has(> div > .yacd-switch) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-}
-
-:root[data-skin='iphone'] .yacd-page-header {
-  flex-wrap: wrap;
-  flex-shrink: 0;
-  border-bottom-width: 0.5px;
-}
-
-:root[data-skin='iphone'] .yacd-page-header h1 {
-  letter-spacing: -0.03em;
-}
-
-:root[data-skin='iphone'] .yacd-header-tabs {
-  gap: 0;
-  padding: 2px;
-  border-radius: 10px;
-  background: var(--ios-segment);
-}
-
-:root[data-skin='iphone'] .yacd-header-tabs [role='tab'] {
-  min-height: 30px;
-  padding: 5px 12px;
-  border-radius: 8px;
-  color: var(--fg-app);
-  font-size: 13px;
-  letter-spacing: -0.01em;
-}
-
-:root[data-skin='iphone'] .yacd-header-tabs [aria-selected='true'] {
-  color: var(--fg-strong);
-}
-
-/* Counts sit on the selected thumb as well as the translucent track. */
-:root[data-skin='iphone'] .yacd-header-tabs [aria-selected='true'] span {
-  color: inherit;
-}
-
-:root[data-skin='iphone'] .yacd-header-tabs-indicator {
-  border: 0;
-  border-radius: 8px;
-  background: var(--bg-toggle-selected);
-  box-shadow: var(--app-shadow-segment);
-}
-
-:root[data-skin='iphone'] .yacd-header-search input {
-  height: 38px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--ios-search);
-  font: 400 16px/1.25 var(--app-font-sans);
-  letter-spacing: -0.02em;
-  caret-color: var(--accent-primary);
-}
-
-:root[data-skin='iphone'] .yacd-header-search input::placeholder {
-  opacity: 1;
-}
-
-:root[data-skin='iphone'] .yacd-header-search input:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 1px;
-}
-
-:root[data-skin='iphone'] .yacd-switch {
-  width: 51px;
-  height: 31px;
-  background-color: var(--bg-toggle);
-}
-
-:root[data-skin='iphone'] .yacd-switch[data-checked] {
-  background-color: var(--fg-success);
-}
-
-:root[data-skin='iphone'] .yacd-switch-thumb {
-  width: 27px;
-  height: 27px;
-  background: #ffffff;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.15),
-    0 3px 1px rgba(0, 0, 0, 0.06);
-  translate: 2px 0;
-  transition: translate 280ms var(--ios-spring);
-}
-
-:root[data-skin='iphone'] .yacd-switch[data-checked] .yacd-switch-thumb {
-  translate: 22px 0;
-}
-
-:root[data-skin='iphone']
-  :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .yacd-input, .yacd-select) {
-  border-radius: 12px;
-}
-
-:root[data-skin='iphone'] :is(.yacd-btn-primary, .yacd-ui-btn.bg-card, .yacd-header-btn.bg-card) {
-  background: var(--bg-accent-soft);
-  color: var(--accent-primary);
-  border-color: transparent;
-}
-
-:root[data-skin='iphone']
-  :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .ios-theme, .ios-backend button) {
-  transition:
-    scale 180ms var(--ios-spring),
-    background-color 150ms,
-    color 150ms,
-    border-color 150ms,
-    opacity 150ms,
-    filter 150ms;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-skin='iphone'] .ios-nav-indicator[data-animate='true'] {
-    transition:
-      transform 320ms var(--ios-spring),
-      width 320ms var(--ios-spring),
-      height 320ms var(--ios-spring);
+:root[data-skin='iphone'] {
+  .ios-shell {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    letter-spacing: -0.012em;
   }
 
-  :root[data-skin='iphone'] .ios-nav-link {
-    transition:
-      color 160ms,
-      background-color 160ms;
+  .ios-content {
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
 
-  :root[data-skin='iphone'] .ios-nav-link svg {
-    transition: scale 220ms var(--ios-spring);
+  .ios-sidebar,
+  .ios-utility button,
+  .ios-shell > .ios-nav,
+  .yacd-header-search,
+  .yacd-header-actions button,
+  .yacd-popover,
+  .yacd-dialog {
+    background: var(--ios-glass);
+    border: 0.5px solid var(--ios-rim);
+    box-shadow: var(--ios-glass-shadow);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    backdrop-filter: blur(28px) saturate(200%);
   }
 
-  :root[data-skin='iphone'] .ios-nav-link:active svg {
-    scale: 0.9;
-  }
-
-  :root[data-skin='iphone']
-    :is(.yacd-btn, .yacd-ui-btn, .yacd-header-btn, .ios-theme, .ios-backend button):enabled:active {
-    scale: 0.97;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-skin='iphone'] :is(.yacd-switch, .yacd-switch-thumb) {
-    transition: none;
-  }
-}
-
-/* The rules grid reserves 36px for mini switches in other skins. Keep its header
-   and virtualized rows aligned with the full-sized switch in split view. */
-@media (width > 768px) {
-  :root[data-skin='iphone'] [data-page='/rules'] .grid:has(> .col-start-2) {
-    grid-template-columns: 51px 32px 128px minmax(0, 1fr) minmax(120px, 200px) 220px;
-  }
-}
-
-@media (768px < width < 1200px) {
-  :root[data-skin='iphone'] [data-page='/rules'] .grid:has(> .col-start-2) {
-    grid-template-columns: 51px 28px minmax(64px, 1fr) minmax(0, 2fr) minmax(60px, 1fr) minmax(
-        80px,
-        1.25fr
-      );
-    column-gap: 8px;
-    padding-inline: 10px;
-  }
-}
-
-/* In a narrow split view, keep the charts as wide as the content pane. */
-@media (768px < width < 1024px) {
-  :root[data-skin='iphone'] [data-page='/home'] > div {
-    padding-inline: 16px;
-  }
-
-  :root[data-skin='iphone'] :is(.yacd-memory-card, .yacd-traffic-card) {
-    grid-column: 1 / -1;
-  }
-
-  :root[data-skin='iphone'] .yacd-stat-card {
-    padding: 12px;
-  }
-
-  :root[data-skin='iphone'] .yacd-stat-card > div {
-    flex-wrap: wrap;
-  }
-
-  :root[data-skin='iphone'] .yacd-stat-card > .items-baseline {
-    font-size: 24px;
-  }
-}
-
-/* Keep the toolbar outside the scrolling page and the tab bar over it. */
-@media (max-width: 768px) {
-  :root[data-skin='iphone'] .ios-shell {
-    flex-direction: column;
-    padding-block: 0;
-  }
-
-  :root[data-skin='iphone'] .ios-utility,
-  :root[data-skin='iphone'] .yacd-page-header {
-    background: var(--bg-chrome);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-  }
-
-  :root[data-skin='iphone'] .ios-utility {
-    padding: calc(4px + env(safe-area-inset-top)) 16px 4px;
-  }
-
-  :root[data-skin='iphone'] .ios-backend button[aria-haspopup='dialog'] {
+  .ios-backend button {
+    height: 40px;
+    padding-inline: 12px 9px;
     gap: 7px;
-    padding-inline: 13px 10px;
-    border-radius: 100px;
-    background: var(--ios-search);
     font-size: 14px;
     font-weight: 500;
+    border-radius: 9999px;
   }
 
-  :root[data-skin='iphone'] .ios-theme {
-    background: var(--ios-search);
+  .ios-backend[data-status='checking'] button > span:first-child {
+    opacity: 1;
+    background: var(--fg-warn);
   }
 
-  :root[data-skin='iphone'] .ios-content {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
-    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
-  }
-
-  :root[data-skin='iphone'] .ios-nav {
-    position: fixed;
-    z-index: 20;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: max(12px, env(safe-area-inset-left));
-    padding: 5px;
-    border: 1px solid var(--bd-chrome);
-    border-radius: 30px;
-    background: var(--ios-glass);
-    -webkit-backdrop-filter: blur(32px) saturate(210%);
-    backdrop-filter: blur(32px) saturate(210%);
-    box-shadow:
-      inset 0 1px 0 var(--ios-glint),
-      0 2px 5px rgba(0, 0, 0, 0.06),
-      0 10px 28px rgba(0, 0, 0, 0.16);
-  }
-
-  :root[data-skin='iphone'] .ios-nav-items {
-    flex-direction: row;
-    gap: 0;
-  }
-
-  :root[data-skin='iphone'] .ios-nav-indicator {
-    border-radius: 25px;
-    background: var(--bg-sidebar-mobile-active);
-    box-shadow: inset 0 0.5px 0 var(--ios-glint);
-  }
-
-  :root[data-skin='iphone'] .ios-nav-link {
+  .ios-sidebar .ios-backend {
     flex: 1;
+  }
+
+  .ios-sidebar .ios-backend button {
+    font-size: 13px;
+    padding-inline: 9px 5px;
+    gap: 5px;
+  }
+
+  .ios-nav-items {
     flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    min-height: 50px;
-    padding: 0;
-    border-radius: 25px;
-    font-size: 10px;
-    line-height: 1.15;
+    gap: 4px;
+  }
+
+  .ios-nav-indicator {
+    border-radius: 14px;
+    background: var(--bg-accent-soft);
+  }
+
+  .ios-nav-link {
+    height: 44px;
+    gap: 12px;
+    border-radius: 14px;
+    padding-inline: 12px;
+    font-size: 16px;
     font-weight: 500;
-    letter-spacing: -0.01em;
   }
 
-  :root[data-skin='iphone'] .yacd-page-header {
-    gap: 8px;
-    padding: 6px 12px 10px;
+  .ios-sidebar .ios-nav-link svg {
+    width: 20px;
+    height: 20px;
   }
 
-  :root[data-skin='iphone'] .yacd-page-header h1 {
-    font-size: 22px;
+  .ios-nav-link[aria-current] span {
+    color: var(--fg-accent-soft);
   }
 
-  :root[data-skin='iphone'] .yacd-header-tabs {
-    order: 2;
-    flex-basis: 100%;
+  .ios-nav-link[aria-current] {
+    color: var(--accent-primary);
+    font-weight: 600;
   }
 
-  :root[data-skin='iphone'] .yacd-header-tabs [role='tab'] {
-    flex: 1;
-    justify-content: center;
-    padding-inline: 6px;
+  @media (hover: hover) {
+    .ios-nav-link:not([aria-current]):hover {
+      background: var(--bg-hover-soft);
+    }
   }
 
-  :root[data-skin='iphone'] .yacd-header-search {
-    order: 3;
-    min-width: 0;
+  @media (width <= 768px) {
+    --ios-gutter: 16px;
+    --ios-utility-height: calc(48px + max(10px, env(safe-area-inset-top)));
+
+    .ios-shell {
+      flex-direction: column;
+      padding-block: 0;
+    }
+
+    .ios-utility {
+      inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      background: linear-gradient(var(--bg-app), transparent);
+    }
+
+    .ios-content {
+      margin-top: var(--ios-utility-height);
+      padding-bottom: calc(94px + env(safe-area-inset-bottom));
+      scroll-padding-bottom: calc(94px + env(safe-area-inset-bottom));
+    }
+
+    .ios-nav {
+      position: fixed;
+      z-index: 20;
+      inset-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      height: 62px;
+      padding: 4px;
+      border-radius: 9999px;
+    }
+
+    .ios-content:is([data-page='/home'], [data-page='/configs']) {
+      margin-top: 0;
+      padding-top: var(--ios-utility-height);
+      scroll-padding-top: var(--ios-utility-height);
+    }
+
+    /* The highlights follow the contour without another blur layer. */
+    .ios-nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        155deg,
+        rgb(255 255 255 / 54%),
+        transparent 25%,
+        transparent 68%,
+        rgb(255 255 255 / 34%)
+      );
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+
+    .ios-nav-items {
+      flex-direction: row;
+      height: 100%;
+      gap: 0;
+    }
+
+    .ios-nav-indicator {
+      background: var(--ios-lens);
+      box-shadow: var(--ios-lens-shadow);
+      border-radius: 9999px;
+    }
+
+    .ios-nav-link {
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      gap: 3px;
+      padding: 0;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
   }
 
-  :root[data-skin='iphone'] .yacd-page-header:has(.yacd-header-tabs) .yacd-header-search {
-    flex-basis: 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    .ios-nav-indicator[data-animate='true'] {
+      transition:
+        transform 320ms var(--ios-spring),
+        width 320ms var(--ios-spring),
+        height 320ms var(--ios-spring);
+    }
+
+    :is(.ios-nav-link, .ios-utility button, .yacd-header-actions button, .yacd-btn, .yacd-ui-btn) {
+      transition:
+        scale 180ms var(--ios-spring),
+        color 160ms,
+        background-color 160ms;
+    }
+
+    :is(
+        .ios-nav-link,
+        .ios-utility button,
+        .yacd-header-actions button,
+        .yacd-btn,
+        .yacd-ui-btn
+      ):not(:disabled):active {
+      scale: 0.97;
+    }
   }
 
-  :root[data-skin='iphone'] .yacd-page-header:has(.yacd-header-tabs) > span[aria-hidden] {
+  .ios-content h1 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+  }
+
+  .yacd-overview {
+    padding: 30px var(--ios-gutter);
+  }
+
+  .yacd-overview header {
+    margin-bottom: 22px;
+  }
+
+  .yacd-widgets {
+    gap: 18px;
+  }
+
+  @media (width >= 1080px) {
+    .yacd-stat-card {
+      min-height: 174px;
+      justify-content: center;
+    }
+  }
+
+  .yacd-widgets .yacd-card {
+    padding: 22px;
+    border-radius: 24px;
+    border: 0;
+    box-shadow: inset 0 0 0 0.5px var(--bd-separator);
+  }
+
+  .yacd-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--fg-strong);
+    line-height: 1.2;
+  }
+
+  .yacd-stat-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    border-radius: 12px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  [data-stat='connections'] .yacd-stat-icon {
+    color: var(--accent-primary);
+  }
+
+  .yacd-kpi {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yacd-kpi em {
+    font-size: 17px;
+    letter-spacing: -0.015em;
+  }
+
+  .yacd-stat-meta {
+    margin-top: 9px;
+    font-size: 14px;
+  }
+
+  .yacd-stat-meta > :first-child,
+  .yacd-tcp + span {
     display: none;
   }
 
-  :root[data-skin='iphone'] .yacd-page-header .yacd-select {
+  [data-stat='connections'] .yacd-stat-meta > :last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .yacd-tcp,
+  .yacd-udp {
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--fg-accent-soft);
+    background-color: var(--bg-accent-soft);
+  }
+
+  .yacd-udp {
+    background-color: var(--bg-udp-soft);
+    color: var(--ios-udp-label);
+  }
+
+  .yacd-widgets h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.023em;
+  }
+
+  .yacd-traffic-header {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .yacd-rate {
+    align-items: start;
+  }
+
+  .yacd-rate > :last-child {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .yacd-traffic-plot {
+    height: clamp(220px, 34vh, 360px);
+  }
+
+  .yacd-memory-plot {
+    flex: 1;
+    min-height: 108px;
+  }
+
+  .yacd-memory-footer > div {
+    padding-block: 13px;
+    font-size: 15px;
+  }
+
+  @media (width < 1080px) {
+    .yacd-widgets {
+      gap: 12px;
+    }
+
+    .yacd-widgets .yacd-card {
+      padding: 16px;
+    }
+
+    .yacd-stat-label {
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .yacd-stat-icon {
+      width: 19px;
+      height: 19px;
+      padding: 0;
+      background: none;
+    }
+
+    .yacd-stat-meta {
+      font-size: 13px;
+    }
+
+    .yacd-kpi {
+      font-size: 28px;
+    }
+
+    .yacd-memory-card,
+    .yacd-traffic-card {
+      grid-column: 1 / -1;
+    }
+
+    .yacd-memory-plot {
+      flex: none;
+    }
+  }
+
+  @media (width <= 768px) {
+    .yacd-overview {
+      padding-block: 8px 0;
+    }
+
+    .yacd-overview header {
+      margin-bottom: 16px;
+    }
+
+    .yacd-widgets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .yacd-stat-label {
+      font-size: clamp(12px, 3.5vw, 15px);
+      letter-spacing: -0.02em;
+      gap: 4px;
+    }
+
+    .yacd-stat-meta {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .yacd-kpi {
+      font-size: clamp(28px, 8vw, 32px);
+      margin-top: 8px;
+    }
+
+    [data-stat='connections'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-column: 1 / -1;
+      column-gap: 8px;
+
+      .yacd-stat-icon {
+        display: none;
+      }
+
+      .yacd-stat-label {
+        font-size: 16px;
+      }
+
+      .yacd-stat-meta {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        margin: 0;
+      }
+
+      .yacd-stat-meta > :last-child {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .yacd-widgets h2 {
+      font-size: 18px;
+    }
+
+    .yacd-traffic-header {
+      gap: 12px;
+    }
+
+    .yacd-traffic-header > :first-child {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: 100%;
+      gap: 2px 8px;
+    }
+
+    .yacd-rates {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .yacd-rate > :last-child {
+      margin-top: 1px;
+      font-size: 19px;
+    }
+
+    .yacd-memory-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+
+      > p {
+        margin-top: 0;
+      }
+
+      > :is(.yacd-kpi, .yacd-memory-plot, .yacd-memory-footer) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .yacd-rate em {
+      font-size: 12px;
+    }
+
+    .yacd-traffic-plot {
+      height: clamp(134px, 18vh, 184px);
+      margin-top: 8px;
+    }
+  }
+}
+
+/* Sticky toolbars. The scrim fades into the canvas so each control has one glass layer. */
+:root[data-skin='iphone'] {
+  .yacd-page-header {
+    padding: 28px var(--ios-gutter) 16px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    border: 0;
+    gap: 12px;
+    background: linear-gradient(var(--bg-app), var(--bg-chrome));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .yacd-page-header h1 {
+    margin-right: 6px;
+    position: relative;
+  }
+
+  .yacd-page-header h1::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    backdrop-filter: blur(28px) saturate(200%);
+    mask-image: radial-gradient(ellipse, black 45%, transparent 72%);
+  }
+
+  .yacd-page-header > span[aria-hidden] {
+    display: none;
+  }
+
+  .yacd-header-search {
+    border-radius: 9999px;
+    min-width: 0;
+    height: 40px;
+  }
+
+  .yacd-header-search > svg {
+    left: 14px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .yacd-header-search input {
+    height: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: inherit;
+    padding-inline: 40px 14px;
+    background: transparent;
+    font-size: 16px;
+    letter-spacing: -0.015em;
+    caret-color: var(--accent-primary);
+  }
+
+  .yacd-header-search input::placeholder {
+    color: var(--fg-muted);
+    opacity: 1;
+  }
+
+  .yacd-header-search:focus-within {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+  }
+
+  .yacd-header-actions button {
+    width: 38px;
     height: 38px;
+    border-radius: 9999px;
+    color: var(--fg-strong);
   }
 
-  :root[data-skin='iphone'] .yacd-card {
-    padding: 16px;
+  .yacd-header-actions button svg {
+    width: 18px;
+    height: 18px;
   }
 
-  :root[data-skin='iphone'] .yacd-proxy-card {
-    padding: 14px;
+  .yacd-header-actions button:is([data-variant='primary'], [aria-expanded='true'], .bg-primary) {
+    color: var(--accent-primary);
   }
 
-  :root[data-skin='iphone'] .yacd-input {
+  .yacd-header-actions [data-variant='primary'] svg {
+    fill: currentColor;
+  }
+
+  .yacd-header-actions [data-variant='danger'] {
+    color: var(--fg-danger);
+  }
+
+  .yacd-header-actions [data-variant='paused'] {
+    color: var(--fg-warn);
+  }
+
+  .yacd-header-tabs,
+  .yacd-group-filter,
+  .yacd-color-modes {
+    padding: 3px;
+    gap: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--bg-input);
+  }
+
+  :is(.yacd-header-tabs, .yacd-group-filter, .yacd-color-modes) button {
+    flex: 1 0 auto;
+    justify-content: center;
+    border-radius: inherit;
+    padding: 5px 14px;
+    min-height: 30px;
+    color: var(--fg-strong);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .yacd-header-tabs-indicator,
+  .yacd-group-filter [aria-checked='true'],
+  .yacd-color-modes [aria-pressed='true'] {
+    border: 0;
+    border-radius: 9999px;
+    background: var(--bg-toggle-selected);
+    box-shadow: var(--ios-lens-shadow);
+  }
+
+  :is(.yacd-header-tabs, .yacd-group-filter, .yacd-color-modes)
+    :is([aria-selected='true'], [aria-checked='true'], [aria-pressed='true']) {
+    font-weight: 600;
+  }
+
+  :is(.yacd-header-tabs, .yacd-group-filter) button > .font-mono {
+    font-family: var(--app-font-sans);
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+  }
+
+  /* A single available data source reads as a count by the title. */
+  .yacd-header-tabs:not(:has([role='tab'] ~ [role='tab'])) {
+    padding: 0;
+    background: var(--bg-input);
+
+    .yacd-header-tabs-indicator {
+      display: none;
+    }
+
+    button {
+      padding-inline: 11px;
+      min-height: 28px;
+      font-size: 12px;
+      color: var(--fg-muted);
+      cursor: default;
+    }
+
+    button span {
+      display: inline;
+    }
+  }
+
+  .yacd-group-filter {
+    width: fit-content;
+    margin-inline: var(--ios-gutter);
+  }
+
+  @media (width < 1170px) {
+    .yacd-page-header {
+      padding-top: 20px;
+    }
+
+    .yacd-header-actions {
+      margin-left: auto;
+      order: 1;
+    }
+
+    .yacd-header-search {
+      margin-left: 0;
+      order: 2;
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .yacd-page-header:has(.yacd-select) .yacd-header-search {
+      flex: 1;
+    }
+  }
+
+  @media (width <= 768px) {
+    .yacd-page-header {
+      gap: 12px 8px;
+      padding-block: 8px 14px;
+    }
+
+    .yacd-header-tabs:has([role='tab'] ~ [role='tab']) {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .yacd-header-tabs:not(:has([role='tab'] ~ [role='tab'])) button {
+      padding-inline: 9px;
+    }
+
+    .yacd-header-tabs [role='tab'] {
+      flex: 1;
+    }
+
+    .yacd-group-filter {
+      width: auto;
+      flex-wrap: nowrap;
+    }
+
+    .yacd-group-filter button {
+      flex: 1;
+      padding-inline: 2px;
+      gap: 4px;
+    }
+
+    .yacd-group-filter :is(.yacd-kind-label, svg) {
+      display: none;
+    }
+
+    .yacd-kind-compact {
+      display: inline;
+    }
+
+    .yacd-page-header .yacd-select {
+      order: 4;
+    }
+
+    [data-page='/logs'] .yacd-page-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-page='/connections'] .yacd-page-header h1 {
+      font-size: clamp(20px, 6vw, 32px);
+      margin: 0;
+    }
+  }
+
+  @media (width < 380px) {
+    .yacd-header-tabs:not(:has([role='tab'] ~ [role='tab'])) {
+      order: 3;
+    }
+
+    .yacd-header-actions button {
+      width: 36px;
+      height: 36px;
+    }
+
+    .yacd-group-filter button > .font-mono {
+      display: none;
+    }
+  }
+
+  /* Proxy groups. Keep the 17px pitch of the measured status dots. */
+  .yacd-proxy-groups {
+    padding: 16px var(--ios-gutter);
+    gap: 14px;
+  }
+
+  .yacd-proxy-column {
+    gap: 14px;
+  }
+
+  .yacd-proxy-card {
+    border: 0;
+    padding: 10px;
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 0.5px var(--bd-separator);
+  }
+
+  .yacd-proxy-header {
+    padding-inline: 6px;
+    gap: 6px;
+    min-height: 34px;
+
+    > span[title] {
+      font-size: 17px;
+      letter-spacing: -0.018em;
+    }
+
+    .bg-badge {
+      background: var(--bg-accent-soft);
+      color: var(--fg-accent-soft);
+      font-weight: 600;
+      border-radius: 9999px;
+    }
+
+    button {
+      border-radius: 9999px;
+      opacity: 1;
+      pointer-events: auto;
+      color: var(--accent-primary);
+    }
+  }
+
+  .yacd-proxy-status {
+    padding-inline: 6px;
+    margin-block: 3px 2px;
+  }
+
+  .yacd-availability {
+    background: var(--fg-success);
+  }
+
+  .yacd-proxy-nodes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  }
+
+  .yacd-proxy-node {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 10px;
+    background: var(--bg-badge);
+
+    &[data-current='true'] {
+      border-color: var(--accent-primary);
+      background: var(--bg-node-active);
+      box-shadow: inset 0 0 0 0.5px var(--accent-primary);
+    }
+
+    &:focus-visible,
+    &[role='menuitem']:hover {
+      border-color: var(--accent-primary);
+    }
+
+    span[title]:not(.yacd-latency) {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .yacd-udp {
+      padding: 3px 6px;
+      font-size: 10px;
+    }
+  }
+
+  .yacd-latency {
+    flex: none;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    font: 600 12px/1.35 var(--app-font-sans);
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+
+  &[data-resolved-theme='light'] .yacd-latency {
+    --latency-good: #12662e;
+    --latency-normal: #934600;
+    --latency-bad: #b51a14;
+  }
+
+  &[data-resolved-theme='dark'] .yacd-latency {
+    --latency-good: #63e682;
+    --latency-normal: #ffb745;
+    --latency-bad: #ff8e88;
+  }
+
+  @media (width <= 768px) {
+    .yacd-proxy-groups,
+    .yacd-proxy-column {
+      gap: 12px;
+    }
+
+    .yacd-proxy-nodes {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+    }
+  }
+}
+
+/* Settings and form controls */
+:root[data-skin='iphone'] {
+  .yacd-popover,
+  .yacd-dialog {
+    border-radius: 22px;
+  }
+
+  .yacd-popover {
+    [role='radiogroup'],
+    [role='radio'] {
+      border: 0;
+      border-radius: 9999px;
+    }
+
+    input[type='text'] {
+      border: 0;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+
+    @media (width <= 768px) {
+      max-height: min(var(--available-height), 72dvh);
+    }
+  }
+
+  .yacd-switch {
+    width: 51px;
+    height: 31px;
+    background-color: var(--bg-toggle);
+  }
+
+  .yacd-switch[data-checked] {
+    background-color: var(--fg-success);
+  }
+
+  .yacd-switch-thumb {
+    width: 27px;
+    height: 27px;
+    background: white;
+    box-shadow:
+      0 3px 8px rgb(0 0 0 / 15%),
+      0 3px 1px rgb(0 0 0 / 6%),
+      0 0 0 0.5px rgb(0 0 0 / 6%);
+    translate: 2px 0;
+    transition: translate 260ms var(--ios-spring);
+  }
+
+  .yacd-switch[data-checked] .yacd-switch-thumb {
+    translate: 22px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yacd-switch,
+    .yacd-switch-thumb {
+      transition: none;
+    }
+  }
+
+  .yacd-btn,
+  .yacd-ui-btn {
+    border-radius: 9999px;
+  }
+
+  .yacd-btn-primary {
+    border: 0;
+    min-height: 36px;
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    background: var(--bg-accent-soft);
+    color: var(--fg-accent-soft);
+  }
+
+  .yacd-btn-primary > div {
+    gap: 7px;
+  }
+
+  .yacd-input,
+  .yacd-select {
+    max-width: 100%;
+    border: 0;
+    border-radius: 14px;
+    height: 38px;
+    background-color: var(--bg-input);
     font-size: 16px;
   }
 
-  :root[data-skin='iphone'] .yacd-config-card > .grid {
-    row-gap: 12px;
+  :is(.yacd-input, .yacd-select):focus {
+    box-shadow:
+      0 0 0 3px var(--bg-accent-soft),
+      inset 0 0 0 1px var(--accent-primary);
+  }
+
+  .yacd-select::picker(select) {
+    background: var(--ios-glass);
+    border: 0.5px solid var(--ios-rim);
+    box-shadow: var(--ios-glass-shadow);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    backdrop-filter: blur(28px) saturate(200%);
+    border-radius: 18px;
+  }
+
+  .yacd-page-header .yacd-select {
+    border-radius: 9999px;
+    height: 40px;
+  }
+
+  .ios-content .ios-config-title,
+  .yacd-config {
+    max-width: 960px;
+    margin-inline: auto;
+    padding: 28px var(--ios-gutter) 0;
+  }
+
+  .yacd-config {
+    padding-block: 22px 28px;
+    gap: 22px;
+  }
+
+  .yacd-config-card {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+  }
+
+  .yacd-config-heading {
+    color: var(--fg-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 7px;
+    padding: 0 16px;
+  }
+
+  .yacd-config-heading svg {
+    display: none;
+  }
+
+  .yacd-config-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-inline: 16px;
+    border-radius: 22px;
+    background: var(--bg-card);
+  }
+
+  .yacd-config-list fieldset label > div {
+    border-radius: 12px;
+    margin-bottom: 0;
+  }
+
+  .yacd-config-list > div {
+    min-width: 0;
+    padding: 9px 0;
+  }
+
+  .yacd-config-list > div + div,
+  .yacd-appearance > div + div,
+  .yacd-skin-options button + button {
+    border-top: 0.5px solid var(--bd-separator);
+  }
+
+  .yacd-setting-label {
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    text-transform: none;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--fg-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .yacd-config-list > div:has(> .yacd-setting-label) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-height: 54px;
+    gap: 8px 12px;
+  }
+
+  .yacd-config-list > div > :is(.yacd-select, .yacd-input),
+  .yacd-language > :last-child {
+    width: clamp(142px, 42%, 300px);
+  }
+
+  .yacd-config-list > div > p,
+  .yacd-current-backend > .yacd-setting-label {
+    flex-basis: 100%;
+  }
+
+  .yacd-current-backend p {
+    margin-top: 4px;
+    color: var(--fg-muted);
+    font-size: 14px;
+  }
+
+  .yacd-version {
+    font-size: 14px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .yacd-config-list .yacd-appearance {
+    gap: 0;
+    padding-top: 15px;
+  }
+
+  .yacd-skin-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 6px;
+  }
+
+  .yacd-skin-options button {
+    flex-direction: row;
+    align-items: center;
+    border: 0;
+    border-radius: 0;
+    padding: 8px 0;
+    min-height: 46px;
+    background: none;
+    box-shadow: none;
+
+    > :first-child {
+      display: contents;
+    }
+
+    > :first-child > :first-child {
+      width: 35px;
+      height: 26px;
+      flex: none;
+      border-radius: 7px;
+    }
+
+    > :first-child > :last-child {
+      order: 1;
+      flex: none;
+    }
+
+    > :last-child > :first-child {
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    &[aria-pressed='true'] > :last-child > :first-child {
+      font-weight: 600;
+      color: var(--fg-accent-soft);
+    }
+
+    &:active {
+      background: var(--bg-hover-soft);
+    }
+  }
+
+  .yacd-appearance > :last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .yacd-color-modes {
+    max-width: 100%;
+  }
+
+  .yacd-color-modes button {
+    padding-inline: 11px;
+  }
+
+  @media (width <= 768px) {
+    .ios-content .ios-config-title {
+      padding-top: 8px;
+    }
+
+    .yacd-config {
+      padding-block: 18px 0;
+      gap: 18px;
+    }
+
+    .yacd-config-list fieldset {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .yacd-color-modes {
+      width: 100%;
+    }
+
+    .yacd-color-modes button {
+      padding-inline: 3px;
+      gap: 4px;
+    }
+  }
+
+  @media (width < 365px) {
+    .yacd-color-modes svg {
+      display: none;
+    }
   }
 }
 
-/* A virtualized list needs some height even in landscape or a short window. */
-@media (max-height: 540px) {
-  :root[data-skin='iphone'] .ios-content > .h-full {
-    min-height: 400px;
+/* Virtualized lists retain the application's fixed row heights. */
+:root[data-skin='iphone'] {
+  .yacd-list-area {
+    margin-inline: var(--ios-gutter);
   }
 
-  :root[data-skin='iphone'] .yacd-page-header {
-    position: static;
+  .yacd-list-card {
+    background-color: var(--bg-card);
+    border: 0;
+    border-radius: 22px;
   }
-}
 
-:root[data-skin='iphone'],
-:root[data-skin='iphone'] * {
-  scrollbar-width: none;
-}
+  .yacd-list-row {
+    border-color: transparent;
+    background-image: linear-gradient(var(--bd-separator), var(--bd-separator));
+    background-position: center bottom;
+    background-size: calc(100% - 32px) 1px;
+    background-repeat: no-repeat;
+  }
 
-:root[data-skin='iphone']::-webkit-scrollbar,
-:root[data-skin='iphone'] ::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  .yacd-list-row :is(.bg-badge, [data-type]),
+  .yacd-connection-card :is(.bg-badge, .bg-accent-soft, .bg-udp-soft) {
+    border-radius: 9999px;
+  }
+
+  .yacd-connection-stats {
+    padding-inline: var(--ios-gutter);
+  }
+
+  .yacd-connection-sort {
+    margin-bottom: 4px;
+
+    :is(button, div.bg-card) {
+      border-radius: 9999px;
+      border: 0;
+    }
+  }
+
+  .yacd-connection-card .text-udp {
+    color: var(--ios-udp-label);
+  }
+
+  :is(.yacd-list-card, .yacd-connection-stats) .text-primary {
+    color: var(--fg-accent-soft);
+  }
+
+  &[data-resolved-theme='light'] :is(.yacd-list-card, .yacd-connection-stats) {
+    --fg-success: #12662e;
+    --fg-danger: #b51a14;
+    --fg-warn: #934600;
+  }
+
+  .yacd-connection-card,
+  .yacd-connection-stats > div {
+    border-radius: 18px;
+    border: 0;
+  }
+
+  .yacd-rule-grid .col-start-2,
+  .yacd-list-row > span:first-child {
+    opacity: 1;
+  }
+
+  @media (width > 768px) {
+    .yacd-rule-grid {
+      grid-template-columns: 51px 32px 128px minmax(0, 1fr) minmax(120px, 200px) 220px;
+    }
+  }
+
+  @media (768px < width < 1200px) {
+    .yacd-rule-grid {
+      grid-template-columns: 51px 28px minmax(64px, 1fr) minmax(0, 2fr) minmax(60px, 1fr) minmax(
+          80px,
+          1.25fr
+        );
+      column-gap: 8px;
+      padding-inline: 10px;
+    }
+  }
+
+  @media (width <= 768px) {
+    .yacd-list-area {
+      margin-block: 0;
+    }
+
+    [data-page='/connections'] .yacd-list-card {
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .yacd-connection-stats {
+      padding-block: 0 8px;
+    }
+
+    .yacd-connection-stats > div {
+      border-radius: 14px;
+    }
+
+    .yacd-connection-stats > div > span:first-child {
+      letter-spacing: 0;
+      white-space: normal;
+    }
+
+    .yacd-connection-stats > div {
+      justify-content: space-between;
+    }
+
+    .yacd-connection-stats > div > div {
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    [data-page='/connections'] .yacd-list-card > :last-child {
+      border-radius: 14px;
+      border: 0;
+      background: var(--bg-card);
+      margin-top: 6px;
+    }
+  }
+
+  @media (height <= 540px) {
+    .ios-content > .h-full {
+      min-height: 410px;
+    }
+
+    .yacd-page-header {
+      position: static;
+    }
+  }
 }

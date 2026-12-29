@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { useTranslation } from 'react-i18next';
 
 type SelectionProps = {
   OptionComponent: (...args: any[]) => any;
@@ -13,6 +14,7 @@ export function Selection2({
   selectedIndex,
   onChange,
 }: SelectionProps) {
+  const { t } = useTranslation();
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
   };
@@ -26,7 +28,7 @@ export function Selection2({
               checked={selectedIndex === idx}
               name="selection"
               value={idx}
-              aria-labelledby={'traffic chart type ' + idx}
+              aria-label={t('chart_style') + ' ' + (idx + 1)}
               onChange={onInputChange}
               className="peer sr-only"
             />

@@ -1,15 +1,18 @@
 import type { TFunction } from 'i18next';
+import { useAtomValue } from 'jotai';
 import { CircleAlert, CircleCheckBig, Eye, EyeOff } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import AppLogo from '~/components/shared/AppLogo';
 import Button from '~/components/shared/Button';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
-import SvgYacd from '~/components/shared/SvgYacd';
+import Select from '~/components/shared/Select';
 import { useToggle } from '~/hooks/basic';
 import { cn } from '~/lib/utils';
 import { useBackendConfigForm } from '~/modules/backend/hooks';
 import type { ConnectionTestResult, Protocol } from '~/modules/backend/utils';
+import { resolvedSkinAtom } from '~/store/app';
 import type { ClashAPIConfigWithAddedAt } from '~/store/types';
 import type { ClashAPIConfig } from '~/types';
 
@@ -55,6 +58,10 @@ export default function APIConfig({
   onUpdateConfig,
 }: Props) {
   const { t } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
+  const luci = skin === 'openwrt';
+  const mac = skin === 'mac';
+  const fieldInput = luci || mac ? 'yacd-input' : inputClass;
   const [showSecret, toggleSecret] = useToggle();
   const {
     protocol,
@@ -79,13 +86,17 @@ export default function APIConfig({
 
   return (
     <div
-      className="w-[520px] max-w-full mx-auto pt-10 pb-12 flex flex-col gap-6 focus:outline-none max-[30em]:gap-5 max-[30em]:pt-6 max-[30em]:pb-20"
+      className={
+        luci
+          ? 'yacd-config luci-backend-form'
+          : mac
+            ? 'mac-backend-form'
+            : 'w-[520px] max-w-full mx-auto pt-10 pb-12 flex flex-col gap-6 focus:outline-none max-[30em]:gap-5 max-[30em]:pt-6 max-[30em]:pb-20'
+      }
       onKeyDown={handleContentOnKeyDown}
     >
       <header className="flex flex-col items-center text-center gap-2">
-        <div className="[--stroke:var(--color-background)] text-[#20497e] opacity-85 transition-opacity duration-400 hover:opacity-100">
-          <SvgYacd width={96} height={96} stroke="var(--stroke)" />
-        </div>
+        {!luci && !mac && <AppLogo size={80} />}
         <h1 className="mt-1 mb-0 text-xl font-semibold text-foreground-strong">
           {editing ? t('backend_form_title_edit') : t('backend_form_title')}
         </h1>
@@ -95,18 +106,33 @@ export default function APIConfig({
       </header>
 
       <section className="p-5 rounded-card bg-card border border-border shadow-card flex flex-col gap-4 max-[30em]:p-4">
-        <div className="grid gap-y-3.5 gap-x-3 grid-cols-[minmax(140px,auto)_minmax(0,1fr)_88px] max-[30em]:grid-cols-[minmax(0,1fr)_88px]">
+        <div
+          className={
+            luci || mac
+              ? 'yacd-config-list'
+              : 'grid gap-y-3.5 gap-x-3 grid-cols-[minmax(140px,auto)_minmax(0,1fr)_88px] max-[30em]:grid-cols-[minmax(0,1fr)_88px]'
+          }
+        >
           <div className={cn(fieldClass, 'max-[30em]:col-span-full')}>
             <span className={labelClass} id="backend-protocol-label">
               {t('protocol')}
             </span>
-            <SegmentedControl
-              options={protocolOptions}
-              value={protocol}
-              onChange={handleProtocolOnChange}
-              label={t('protocol')}
-              className="h-[38px]"
-            />
+            {luci ? (
+              <Select
+                aria-labelledby="backend-protocol-label"
+                options={protocolOptions.map((o) => [o.value, o.label])}
+                selected={protocol}
+                onChange={(e) => handleProtocolOnChange(e.target.value as Protocol)}
+              />
+            ) : (
+              <SegmentedControl
+                options={protocolOptions}
+                value={protocol}
+                onChange={handleProtocolOnChange}
+                label={t('protocol')}
+                className="h-[38px]"
+              />
+            )}
           </div>
 
           <div className={fieldClass}>
@@ -114,7 +140,7 @@ export default function APIConfig({
               {t('host')}
             </label>
             <input
-              className={inputClass}
+              className={fieldInput}
               id="backend-host"
               name="host"
               type="text"
@@ -131,7 +157,7 @@ export default function APIConfig({
               {t('port')}
             </label>
             <input
-              className={inputClass}
+              className={fieldInput}
               id="backend-port"
               name="port"
               type="text"
@@ -152,7 +178,7 @@ export default function APIConfig({
             </label>
             <div className="relative flex items-center">
               <input
-                className={cn(inputClass, 'pr-10')}
+                className={cn(fieldInput, 'pr-10')}
                 id="backend-secret"
                 name="secret"
                 type={showSecret ? 'text' : 'password'}
@@ -209,7 +235,11 @@ export default function APIConfig({
             {editing ? (
               <Button kind="minimal" label={t('cancel_edit')} onClick={cancelEdit} />
             ) : null}
-            <Button label={editing ? t('save_backend') : t('add_backend')} onClick={onConfirm} />
+            <Button
+              className={luci ? 'luci-primary' : undefined}
+              label={editing ? t('save_backend') : t('add_backend')}
+              onClick={onConfirm}
+            />
           </div>
         </div>
       </section>

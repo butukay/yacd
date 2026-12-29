@@ -57,7 +57,8 @@ export function createSmoothScroller(
   let lastFrameMs = performance.now();
   let following = true;
   let pointerDown = false;
-  let lastInteractionMs = 0;
+  // A range change during initial data loading is not a user gesture.
+  let lastInteractionMs = -Infinity;
   let updatingProgrammatically = false;
   let rafId = 0;
 
@@ -182,6 +183,7 @@ export function createSmoothScroller(
 
     resetToLive() {
       if (baseIndex < 0) return;
+      lastInteractionMs = -Infinity;
       playhead = baseIndex;
       lastFrameMs = performance.now();
       applyWindowSpacing();

@@ -2,32 +2,43 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { HighlightedText } from '~/components/shared/HighlightedText';
 import { cn } from '~/lib/utils';
 import { getDateFnsLocale } from '~/misc/date-locale';
 import prettyBytes from '~/misc/pretty-bytes';
-import { formatElapsed, splitHostTail } from '~/modules/connections/utils';
+import { formatElapsed, formatCompactElapsed, splitHostTail } from '~/modules/connections/utils';
 import { FormattedConn } from '~/store/connections';
 
 interface Props {
+  compactQuery?: string;
   conn: FormattedConn;
   onDisconnect: (id: string, e: React.MouseEvent) => void;
   onClick: () => void;
 }
 
-const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, onClick }: Props) {
-  const { i18n } = useTranslation();
+const ConnectionCard = React.memo(function ConnectionCard({
+  conn,
+  onDisconnect,
+  onClick,
+  compactQuery,
+}: Props) {
+  const { t, i18n } = useTranslation();
 
-  const timeAgo = formatElapsed(conn.start, getDateFnsLocale(i18n.language));
+  const timeAgo =
+    compactQuery !== undefined
+      ? formatCompactElapsed(conn.start)
+      : formatElapsed(conn.start, getDateFnsLocale(i18n.language));
   const busy = (conn.downloadSpeedCurr ?? 0) + (conn.uploadSpeedCurr ?? 0) > 0;
   const { head: hostHead, tail: hostTail } = splitHostTail(conn.host);
 
   return (
     <div
-      className="flex flex-col gap-1 h-[112px] mb-2 py-2.5 px-3.5 rounded-[14px] bg-card border border-border shadow-card cursor-pointer overflow-hidden transition-[border-color,background-color] duration-150 ease-in-out hover:border-primary active:scale-[0.99]"
+      className="yacd-connection-card flex flex-col gap-1 h-[112px] mb-2 py-2.5 px-3.5 rounded-[14px] bg-card border border-border shadow-card cursor-pointer overflow-hidden transition-[border-color,background-color] duration-150 ease-in-out hover:border-primary active:scale-[0.99]"
       onClick={onClick}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (e.currentTarget !== e.target) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick();
@@ -46,8 +57,14 @@ const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, 
           className="flex flex-1 min-w-0 text-[0.9rem] font-semibold text-foreground-strong overflow-hidden"
           title={conn.host}
         >
-          <span className="flex-[0_1000_auto] min-w-[2em] truncate">{hostHead}</span>
-          {hostTail ? <span className="flex-none whitespace-nowrap">{hostTail}</span> : null}
+          <span className="flex-[0_1000_auto] min-w-[2em] truncate">
+            {compactQuery ? <HighlightedText text={hostHead} terms={[compactQuery]} /> : hostHead}
+          </span>
+          {hostTail ? (
+            <span className="flex-none whitespace-nowrap">
+              {compactQuery ? <HighlightedText text={hostTail} terms={[compactQuery]} /> : hostTail}
+            </span>
+          ) : null}
         </div>
         <div className="shrink-0 text-[0.72rem] text-muted-foreground">{timeAgo}</div>
       </div>
@@ -89,6 +106,7 @@ const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, 
           </span>
           <button
             type="button"
+            aria-label={t('close')}
             className="flex items-center justify-center size-[26px] border-0 rounded-full bg-badge text-muted-foreground cursor-pointer hover:bg-destructive-soft hover:text-destructive"
             onClick={(e) => {
               e.stopPropagation();

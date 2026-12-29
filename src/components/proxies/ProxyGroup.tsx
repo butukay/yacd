@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import { Pin, PinOff } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,10 +16,13 @@ import {
   useTestProxyLatency,
 } from '~/modules/proxies/hooks';
 import { getProxyLatency, matchesFilter, ProxiesAppConfig } from '~/modules/proxies/utils';
-import { updateCollapsibleIsOpen } from '~/store/app';
+import { resolvedSkinAtom, updateCollapsibleIsOpen } from '~/store/app';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
+import { GraphiteProxyList } from './GraphiteProxyList';
+import { LuciProxySection } from './LuciProxySection';
+import { MacProxySection } from './MacProxySection';
 import { getLatencyColor, ProxyCard, ProxyCardHeader, ProxyCardStatusRow } from './ProxyCard';
 import { ProxyList, ProxyListGroupedByProvider, ProxyListSummaryView } from './ProxyList';
 
@@ -48,6 +52,7 @@ type Props = {
   delay: DelayMapping;
   proxies: ProxiesMapping;
   isOpen: boolean;
+  onToggleMatch?: (name: string) => void;
   httpsLatencyTest: boolean;
   apiConfig: ClashAPIConfig;
   appConfig: ProxiesAppConfig;
@@ -58,11 +63,14 @@ export const ProxyGroup = memo(function ProxyGroup({
   delay,
   proxies,
   isOpen,
+  onToggleMatch,
   httpsLatencyTest,
   apiConfig,
   appConfig,
 }: Props) {
   const { t } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
+  const graphite = skin === 'graphite-lavender';
   const group = proxies[name] as ProxyItem & { all?: string[]; now?: string; fixed?: string };
   const { all: allItems = [], type, now, fixed } = group || {};
   // 组名本身命中搜索时，整组节点原样展示，不再逐个过滤
@@ -126,6 +134,40 @@ export const ProxyGroup = memo(function ProxyGroup({
     proxies,
   };
 
+  if (skin === 'openwrt' || skin === 'mac') {
+    const Section = skin === 'mac' ? MacProxySection : LuciProxySection;
+    return (
+      <Section
+        {...listProps}
+        filter={filterSegments}
+        group={group}
+        currentPath={nowChain}
+        currentLatency={nowLatency?.number}
+        groupByProvider={appConfig.proxyGroupByProvider}
+        name={name}
+        type={type}
+        isOpen={onToggleMatch ? isOpen : effectiveIsOpen}
+        toggle={onToggleMatch ? () => onToggleMatch(name) : toggle}
+        onTest={testLatency}
+        isTesting={isTestingLatency}
+        actions={
+          canResumeAutomaticSelection && (
+            <button
+              className={skin === 'mac' ? 'mac-proxy-action' : 'luci-btn'}
+              type="button"
+              disabled={isResumeBlocked}
+              aria-label={t('proxy_auto')}
+              title={t('group_fixed_resume_tip', { name: fixed })}
+              onClick={() => resumeAutomaticSelection(name)}
+            >
+              {skin === 'mac' ? <PinOff size={15} aria-hidden /> : t('proxy_auto')}
+            </button>
+          )
+        }
+      />
+    );
+  }
+
   return (
     <ProxyCard>
       <ProxyCardHeader
@@ -133,7 +175,20 @@ export const ProxyGroup = memo(function ProxyGroup({
         type={type}
         isOpen={effectiveIsOpen}
         toggle={toggle}
-        latency={nowLatency?.number}
+        latency={graphite && effectiveIsOpen ? undefined : nowLatency?.number}
+        summary={
+          graphite && (
+            <span className="gl-group-summary" title={nowChain ?? undefined} role="status">
+              {nowChain ? (
+                <>
+                  {t('Active')} · {nowChain}
+                </>
+              ) : (
+                t('node_qty', { n: all.length })
+              )}
+            </span>
+          )
+        }
         latencyColor={nowLatencyColor}
         onTest={testLatency}
         isTesting={isTestingLatency}
@@ -177,17 +232,26 @@ export const ProxyGroup = memo(function ProxyGroup({
         }
       />
 
-      <ProxyCardStatusRow
-        nowName={nowChain}
-        nowColor={nowLatencyColor}
-        itemCount={all.length}
-        allItems={allItems}
-        delay={delay}
-        renderDots={() => <ProxyListSummaryView {...listProps} />}
-      />
+      {!graphite && (
+        <ProxyCardStatusRow
+          nowName={nowChain}
+          nowColor={nowLatencyColor}
+          itemCount={all.length}
+          allItems={allItems}
+          delay={delay}
+          renderDots={() => <ProxyListSummaryView {...listProps} />}
+        />
+      )}
 
       <Collapsible isOpen={effectiveIsOpen}>
-        {appConfig.proxyGroupByProvider ? (
+        {graphite ? (
+          <GraphiteProxyList
+            {...listProps}
+            group={group}
+            groupByProvider={appConfig.proxyGroupByProvider}
+            filter={filterSegments}
+          />
+        ) : appConfig.proxyGroupByProvider ? (
           <ProxyListGroupedByProvider {...listProps} />
         ) : (
           <ProxyList {...listProps} />

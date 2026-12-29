@@ -233,10 +233,11 @@ export default function Connections({ apiConfig, appConfig }: Props) {
 
       <ConnectionStats {...stats} isLoading={isLoading} />
 
-      <div className="relative flex flex-col flex-1 min-h-0 mt-3 mx-8 mb-6 max-[1024px]:mt-3 max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mt-2 max-[768px]:mx-3 max-[768px]:mb-2.5">
+      <div className="yacd-list-area relative flex flex-col flex-1 min-h-0 mt-3 mx-8 mb-6 max-[1024px]:mt-3 max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mt-2 max-[768px]:mx-3 max-[768px]:mb-2.5">
         <ConnectionTable
           isLoading={isLoading}
           data={sortedRows}
+          filterKeyword={filterKeyword}
           totalCount={poolSize}
           columns={visibleColumns}
           sort={sort}

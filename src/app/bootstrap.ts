@@ -1,3 +1,5 @@
+import { REPO_URL } from '~/misc/constants';
+
 type TouchPoint = {
   x: number;
   y: number;
@@ -18,7 +20,7 @@ export function registerAppBootstrap(rootEl: HTMLElement | null) {
   rootEl.addEventListener('touchmove', onTouchMove, false);
   rootEl.addEventListener('touchend', onTouchEnd, false);
 
-  console.log('Checkout the repo: https://github.com/butukay/yacd');
+  console.log(REPO_URL);
 
   console.log('Version:', __VERSION__);
 }

@@ -6,12 +6,19 @@ import { useTranslation } from 'react-i18next';
 import { Tooltip } from '~/components/shared/Tooltip';
 import { switchTheme, themeAtom } from '~/store/app';
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ unifiedIcon = false }: { unifiedIcon?: boolean }) {
   const theme = useAtomValue(themeAtom);
   const { t } = useTranslation();
 
   const themeIcon = React.useMemo(() => {
     const cls = 'animate-[yacd-theme-in_0.35s_ease-out] motion-reduce:animate-none';
+    if (unifiedIcon)
+      return (
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.5" stroke="currentColor" fill="none" strokeWidth="1.7" />
+          <path d="M10 1.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
+        </svg>
+      );
     switch (theme) {
       case 'dark':
         return <Moon key="dark" size={20} className={cls} />;
@@ -23,7 +30,7 @@ export function ThemeSwitcher() {
         console.assert(false, 'Unknown theme');
         return <Moon key="fallback" size={20} className={cls} />;
     }
-  }, [theme]);
+  }, [theme, unifiedIcon]);
 
   const onChange = React.useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => switchTheme(e.target.value),

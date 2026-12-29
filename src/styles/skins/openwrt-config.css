@@ -1,0 +1,312 @@
+/* LuCI CBI forms share a label column, including the optional tab editor. */
+:root[data-skin='openwrt'] .yacd-config {
+  display: block;
+  max-width: none;
+  padding: 0;
+
+  .yacd-config-card {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .yacd-config-heading {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .yacd-config-list {
+    display: block;
+  }
+
+  .yacd-appearance,
+  .yacd-title-options {
+    display: contents;
+  }
+
+  .yacd-config-list > :not(.yacd-appearance, .yacd-tab-title-settings),
+  .yacd-appearance > label,
+  .yacd-title-toggle,
+  .yacd-title-preview,
+  .yacd-title-options > label,
+  .yacd-tab-title-settings section {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 4px 20px;
+    align-items: start;
+    justify-items: start;
+    min-height: 0;
+    margin-bottom: 18px;
+
+    > * {
+      grid-column: 2;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > :first-child {
+      grid-column: 1;
+      justify-self: stretch;
+      padding: 6px 0 0;
+      font: 400 13px/18px var(--app-font-sans);
+      color: var(--fg-app);
+      text-align: right;
+      text-transform: none;
+      letter-spacing: normal;
+      white-space: normal;
+    }
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      padding-bottom: 0.5em;
+      margin-bottom: 0.5em;
+      border-bottom: 1px solid var(--bd-input);
+
+      > * {
+        grid-column: 1;
+      }
+
+      > :first-child {
+        font-weight: 700;
+        text-align: left;
+      }
+    }
+  }
+
+  .yacd-config-list :is(.yacd-input, .yacd-select) {
+    width: min(210px, 100%);
+    @media (max-width: 600px) {
+      width: 100%;
+    }
+  }
+
+  .yacd-input:read-only {
+    background: var(--bg-track);
+  }
+
+  .yacd-input:is(:user-invalid, [aria-invalid='true']) {
+    border-color: var(--fg-danger);
+  }
+
+  .yacd-language > :last-child {
+    width: 100%;
+  }
+
+  .yacd-config-switch,
+  .yacd-version {
+    min-height: 30px;
+    height: auto;
+  }
+
+  .yacd-version {
+    gap: 6px;
+    font-size: 13px;
+    a {
+      color: var(--accent-primary);
+    }
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .yacd-current-backend > span {
+    align-self: center;
+    line-height: 30px;
+  }
+
+  .yacd-btn {
+    margin-top: 1px;
+    span:has(> svg) {
+      display: none;
+    }
+  }
+
+  .yacd-management .yacd-btn {
+    color: var(--accent-primary);
+    border-color: currentColor;
+  }
+
+  .yacd-chart-options fieldset {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(210px, 100%);
+    gap: 4px;
+    label > div {
+      display: grid;
+      place-items: center;
+      min-height: 30px;
+      > div {
+        zoom: 0.55;
+      }
+      border-radius: 3px;
+      border-color: var(--bd-input);
+      background: var(--luci-button);
+      margin: 0;
+    }
+    @media (max-width: 600px) {
+      width: min(100%, 340px);
+      label > div {
+        min-height: 44px;
+        > div {
+          zoom: 0.8;
+        }
+      }
+    }
+    input:checked + div {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 1px var(--accent-primary);
+    }
+    input:focus-visible + div {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .yacd-tab-title-settings {
+    > div,
+    .yacd-title-preview + div {
+      gap: 0;
+    }
+    .yacd-title-toggle .yacd-switch {
+      margin-top: 8px;
+    }
+    .yacd-title-preview > span:last-child {
+      padding: 5px 8px;
+      border: 1px solid var(--bd-input);
+      border-radius: 3px;
+      background: var(--bg-track);
+      font-size: 13px;
+      box-shadow: none;
+    }
+    section > div:first-child {
+      justify-content: flex-end;
+      @media (max-width: 600px) {
+        justify-content: flex-start;
+      }
+    }
+    section > div:first-child span {
+      margin: 0;
+    }
+    section > div:nth-child(2) {
+      justify-self: stretch;
+      border: 1px solid var(--bd-card);
+      border-radius: 3px;
+      > div {
+        padding: 3px;
+        border-radius: 3px;
+      }
+    }
+  }
+}
+
+:root[data-skin='openwrt'] {
+  .luci-shell[data-page='/backend'] {
+    background: var(--bg-app);
+    .luci-brand {
+      display: block;
+    }
+    .luci-nav {
+      display: flex;
+      align-items: center;
+    }
+  }
+  .luci-backend-form {
+    width: 100%;
+    header {
+      align-items: start;
+      text-align: left;
+      gap: 0;
+      margin-bottom: 18px;
+      p {
+        font: inherit;
+        color: inherit;
+        overflow-wrap: anywhere;
+      }
+    }
+    section:first-of-type {
+      display: block;
+      padding: 0;
+      border: 0;
+      > div:last-child {
+        border-top: 1px solid var(--bd-card);
+        background: var(--bg-track);
+        padding: 17px 20px 18px;
+        margin-bottom: 18px;
+        > div:last-child {
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+      }
+    }
+    .yacd-config-list > div:last-child > div {
+      width: 210px;
+      input {
+        padding-right: 36px;
+      }
+    }
+    @media (min-width: 601px) {
+      .yacd-config-list > div > :first-child {
+        justify-content: flex-end;
+      }
+    }
+    .yacd-config-list label > span {
+      background: none;
+      padding: 0;
+      color: var(--fg-muted);
+      font-size: 12px;
+    }
+    @media (max-width: 600px) {
+      .yacd-config-list > div:last-child > div {
+        width: 100%;
+      }
+      section:first-of-type > div:last-child {
+        padding: 8px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .yacd-btn {
+        padding-inline: 8px;
+      }
+    }
+    section:last-child {
+      gap: 0;
+      > div {
+        padding: 0;
+      }
+      h2 {
+        text-transform: none;
+        font-size: 18px;
+      }
+      ul {
+        gap: 0;
+      }
+      li {
+        padding: 3px 8px;
+        border: 0;
+        border-top: 1px solid var(--bd-card);
+        border-radius: 0;
+        &:nth-child(even) {
+          background: var(--luci-stripe);
+        }
+        &:hover {
+          background: var(--bg-track);
+        }
+        > button {
+          padding-inline: 0;
+        }
+        > div button {
+          border: 1px solid var(--bd-input);
+          border-radius: 4px;
+          background: var(--luci-button);
+        }
+      }
+    }
+  }
+}

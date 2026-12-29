@@ -5,7 +5,8 @@ import Select from '~/components/shared/Select';
 import { useFontSettings } from '~/modules/fonts/hooks';
 import type { EmojiFont } from '~/store/fonts';
 
-const labelClass = 'pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
+const labelClass =
+  'yacd-setting-label pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
 
 /** 面板字体和 emoji 字体两项设置，渲染成配置页网格里的两格 */
 export function FontSettings() {
@@ -23,6 +24,7 @@ export function FontSettings() {
         <div className={labelClass}>{t('panel_font')}</div>
         <Input
           name="ui-font"
+          aria-label={t('panel_font')}
           autoComplete="off"
           spellCheck={false}
           value={uiFont}
@@ -37,6 +39,7 @@ export function FontSettings() {
       <div>
         <div className={labelClass}>{t('emoji_font')}</div>
         <Select
+          aria-label={t('emoji_font')}
           options={emojiOptions}
           selected={emojiFont}
           onChange={(e) => setEmojiFont(e.target.value as EmojiFont)}

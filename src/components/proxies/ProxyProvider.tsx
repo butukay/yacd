@@ -1,4 +1,5 @@
 import { formatDistance } from 'date-fns';
+import { useAtomValue } from 'jotai';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,10 +15,13 @@ import {
   useUpdateProviderItem,
 } from '~/modules/proxies/hooks';
 import { matchesFilter, ProxiesAppConfig } from '~/modules/proxies/utils';
-import { updateCollapsibleIsOpen } from '~/store/app';
+import { resolvedSkinAtom, updateCollapsibleIsOpen } from '~/store/app';
 import { DelayMapping, ProxiesMapping, SubscriptionInfo } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
+import { GraphiteProxyList } from './GraphiteProxyList';
+import { LuciProxySection } from './LuciProxySection';
+import { MacProxySection } from './MacProxySection';
 import { ProxyCard, ProxyCardAction, ProxyCardHeader, ProxyCardStatusRow } from './ProxyCard';
 import { ProxyList, ProxyListSummaryView } from './ProxyList';
 
@@ -34,6 +38,7 @@ type Props = {
   proxyMapping: ProxiesMapping;
   httpsLatencyTest: boolean;
   isOpen: boolean;
+  onToggleMatch?: (name: string) => void;
   apiConfig: ClashAPIConfig;
   appConfig: ProxiesAppConfig;
 };
@@ -48,10 +53,13 @@ export const ProxyProvider = memo(function ProxyProvider({
   proxyMapping,
   httpsLatencyTest,
   isOpen,
+  onToggleMatch,
   apiConfig,
   appConfig,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
+  const graphite = skin === 'graphite-lavender';
   // 提供商名本身命中搜索时，旗下节点原样展示，不再逐个过滤
   const filterSegments = useFilterSegments();
   const nameMatched = matchesFilter(name, filterSegments);
@@ -93,12 +101,13 @@ export const ProxyProvider = memo(function ProxyProvider({
     ? formatBytes(subscriptionInfo.Download + subscriptionInfo.Upload)
     : null;
   const total = subscriptionInfo ? formatBytes(subscriptionInfo.Total) : null;
-  const percentage = subscriptionInfo
-    ? (
-        ((subscriptionInfo.Download + subscriptionInfo.Upload) / subscriptionInfo.Total) *
-        100
-      ).toFixed(1)
-    : null;
+  const percentage =
+    subscriptionInfo && subscriptionInfo.Total > 0
+      ? (
+          ((subscriptionInfo.Download + subscriptionInfo.Upload) / subscriptionInfo.Total) *
+          100
+        ).toFixed(1)
+      : null;
 
   const expireStr = () => {
     if (!subscriptionInfo || subscriptionInfo.Expire === 0) return null;
@@ -108,6 +117,48 @@ export const ProxyProvider = memo(function ProxyProvider({
     return `${expire.getFullYear()}-${month}-${date}`;
   };
   const expire = expireStr();
+
+  const usage = (
+    <div className="yacd-provider-usage flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[0.72rem] text-muted-foreground">
+      {subscriptionInfo ? (
+        <span>
+          {used}
+          {percentage !== null && ` / ${total} (${percentage}%)`}
+        </span>
+      ) : null}
+      {expire ? <span>{t('expire_at', { date: expire })}</span> : null}
+      {timeAgo ? <span>{t('updated_ago', { time: timeAgo })}</span> : null}
+    </div>
+  );
+
+  if (skin === 'openwrt' || skin === 'mac') {
+    const Section = skin === 'mac' ? MacProxySection : LuciProxySection;
+    return (
+      <Section
+        {...listProps}
+        filter={filterSegments}
+        name={name}
+        type={vehicleType}
+        isOpen={onToggleMatch ? isOpen : effectiveIsOpen}
+        toggle={onToggleMatch ? () => onToggleMatch(name) : toggle}
+        onTest={healthcheckProvider}
+        isTesting={isHealthcheckLoading}
+        actions={
+          <button
+            className={skin === 'mac' ? 'mac-proxy-action' : 'luci-btn'}
+            type="button"
+            onClick={updateProvider}
+            title={t('update_proxy_provider')}
+            aria-label={t('proxy_update')}
+            disabled={isUpdating}
+          >
+            {skin === 'mac' ? <RotateIcon isRotating={isUpdating} /> : t('proxy_update')}
+          </button>
+        }
+        description={usage}
+      />
+    );
+  }
 
   return (
     <ProxyCard>
@@ -134,25 +185,23 @@ export const ProxyProvider = memo(function ProxyProvider({
         }
       />
 
-      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[0.72rem] text-muted-foreground">
-        {subscriptionInfo ? (
-          <span>
-            {used} / {total} ({percentage}%)
-          </span>
-        ) : null}
-        {expire ? <span>{t('expire_at', { date: expire })}</span> : null}
-        {timeAgo ? <span>{t('updated_ago', { time: timeAgo })}</span> : null}
-      </div>
+      {usage}
 
-      <ProxyCardStatusRow
-        itemCount={proxies.length}
-        allItems={all}
-        delay={delay}
-        renderDots={() => <ProxyListSummaryView {...listProps} />}
-      />
+      {!graphite && (
+        <ProxyCardStatusRow
+          itemCount={proxies.length}
+          allItems={all}
+          delay={delay}
+          renderDots={() => <ProxyListSummaryView {...listProps} />}
+        />
+      )}
 
       <Collapsible isOpen={effectiveIsOpen}>
-        <ProxyList {...listProps} />
+        {graphite ? (
+          <GraphiteProxyList {...listProps} filter={filterSegments} />
+        ) : (
+          <ProxyList {...listProps} />
+        )}
       </Collapsible>
     </ProxyCard>
   );

@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import {
   CloudDownload,
   Cpu,
@@ -19,7 +20,8 @@ import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
 import SvgGithub from '~/components/shared/SvgGithub';
 import Switch from '~/components/shared/SwitchThemed';
 import TrafficChartSample from '~/components/shared/TrafficChartSample';
-import { useConfigPage } from '~/modules/config/hooks';
+import { REPO_URL } from '~/misc/constants';
+import { useConfigPage, useUpdateConfigsMutation } from '~/modules/config/hooks';
 import {
   CONFIG_CHART_STYLE_PROPS,
   CORE_META,
@@ -27,9 +29,10 @@ import {
   LOG_LEVEL_OPTIONS,
   MODE_OPTIONS,
   PORT_FIELDS,
+  type PortField,
   TUN_STACK_OPTIONS,
 } from '~/modules/config/utils';
-import { selectChartStyleIndex, updateAppConfig } from '~/store/app';
+import { resolvedSkinAtom, selectChartStyleIndex, updateAppConfig } from '~/store/app';
 import { ClashGeneralConfig, TabTitleConfig } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
@@ -37,17 +40,17 @@ import { FontSettings } from './FontSettings';
 import { SkinSettings } from './SkinSettings';
 import { TabTitleSettings } from './TabTitleSettings';
 
-const YACD_REPO_URL = 'https://github.com/butukay/yacd';
-
 const rootClass =
-  'mx-auto flex max-w-[1000px] flex-col gap-6 px-5 py-[30px] max-[768px]:px-2.5 max-[768px]:py-[15px]';
-const cardClass = 'yacd-card yacd-config-card mb-6 rounded-card border border-border bg-card p-6 shadow-card';
+  'yacd-config mx-auto flex max-w-[1000px] flex-col gap-6 px-5 py-[30px] max-[768px]:px-2.5 max-[768px]:py-[15px]';
+const cardClass =
+  'yacd-card yacd-config-card mb-6 rounded-card border border-border bg-card p-6 shadow-card';
 const sectionTitleClass =
-  'mb-[15px] flex items-center gap-2.5 py-2.5 text-[1.1rem] font-bold text-foreground-strong';
+  'yacd-config-heading mb-[15px] flex items-center gap-2.5 py-2.5 text-[1.1rem] font-bold text-foreground-strong';
 const sectionClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-start gap-6 max-[768px]:grid-cols-1';
-const labelClass = 'pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
-const wrapSwitchClass = 'flex h-10 items-center';
+  'yacd-config-list grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-start gap-6 max-[768px]:grid-cols-1';
+const labelClass =
+  'yacd-setting-label pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
+const wrapSwitchClass = 'yacd-config-switch flex h-10 items-center';
 const withUpdateDotClass =
   "relative after:content-[''] after:absolute after:-top-[3px] after:-right-[3px] after:size-2 after:rounded-full after:bg-destructive";
 
@@ -115,7 +118,15 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
     apiConfig,
     configs,
   });
+  const skin = useAtomValue(resolvedSkinAtom);
+  const graphite = skin === 'graphite-lavender';
+  const luci = skin === 'openwrt';
+  const mac = skin === 'mac';
+  const formRows = graphite || luci || mac;
+  const Heading = luci ? 'h3' : mac ? 'h2' : 'div';
+  const section = (key: string) => (graphite ? { id: `gl-config-${key}`, tabIndex: -1 } : {});
   const coreMeta = CORE_META[version.core];
+  const backendAddress = mac ? apiConfig.baseURL : `${coreMeta.name} ${apiConfig?.baseURL}`;
   // sing-box 的 clash API 只是子集：没有端口、TUN、内核/面板/GEO 升级和重启。
   // 版本号跟着升级按钮走，sing-box 的版本号放在当前后端里
   const isMihomo = version.core === 'mihomo';
@@ -123,32 +134,40 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
   return (
     <div>
       <div className={rootClass}>
-        <div className={cardClass}>
-          <div className={sectionTitleClass}>
-            <Settings size={20} />
+        {luci && <h2>{t('Config')}</h2>}
+        <div className={cardClass} {...section('general')}>
+          <Heading className={sectionTitleClass}>
+            {!luci && !mac && <Settings size={20} />}
             {t('general')}
-          </div>
+          </Heading>
           <div className={sectionClass}>
             {isMihomo &&
               PORT_FIELDS.map((f) =>
                 configState[f.key] !== undefined ? (
                   <div key={f.key}>
                     <div className={labelClass}>{f.label}</div>
-                    <Input
-                      name={f.key}
-                      value={configState[f.key]}
-                      onChange={({ target: { name, value } }) =>
-                        handleInputOnChange({ name, value })
-                      }
-                      onBlur={handleInputOnBlur}
-                    />
+                    {formRows ? (
+                      <PortInput apiConfig={apiConfig} field={f} value={configs[f.key]} />
+                    ) : (
+                      <Input
+                        name={f.key}
+                        value={configState[f.key]}
+                        onChange={({ target: { name, value } }) =>
+                          handleInputOnChange({ name, value })
+                        }
+                        onBlur={handleInputOnBlur}
+                      />
+                    )}
                   </div>
                 ) : null,
               )}
 
             <div>
-              <div className={labelClass}>Mode</div>
+              <div className={labelClass}>
+                {formRows ? t('mode', { defaultValue: 'Mode' }) : 'Mode'}
+              </div>
               <Select
+                aria-label={t('mode', { defaultValue: 'Mode' })}
                 options={
                   configState['mode-list']
                     ? configState['mode-list'].map((value) => [value, value])
@@ -162,8 +181,9 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
             </div>
 
             <div>
-              <div className={labelClass}>Log Level</div>
+              <div className={labelClass}>{formRows ? t('log_level') : 'Log Level'}</div>
               <Select
+                aria-label={t('log_level')}
                 options={LOG_LEVEL_OPTIONS}
                 selected={configState['log-level'].toLowerCase()}
                 onChange={(e) => handleInputOnChange({ name: 'log-level', value: e.target.value })}
@@ -176,6 +196,7 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
                 <div className={wrapSwitchClass}>
                   <Switch
                     name="allow-lan"
+                    label={t('allow_lan')}
                     checked={configState['allow-lan']}
                     onChange={(value: boolean) =>
                       handleInputOnChange({ name: 'allow-lan', value: value })
@@ -191,6 +212,7 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
                 <div className={wrapSwitchClass}>
                   <Switch
                     name="sniffing"
+                    label={t('tls_sniffing')}
                     checked={configState['sniffing']}
                     onChange={(value: boolean) =>
                       handleInputOnChange({ name: 'sniffing', value: value })
@@ -203,16 +225,17 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
         </div>
 
         {isMihomo && (
-          <div className={cardClass}>
-            <div className={sectionTitleClass}>
-              <Cpu size={20} />
+          <div className={cardClass} {...section('tun')}>
+            <Heading className={sectionTitleClass}>
+              {!luci && !mac && <Cpu size={20} />}
               TUN
-            </div>
+            </Heading>
             <div className={sectionClass}>
               <div>
                 <div className={labelClass}>{t('enable_tun_device')}</div>
                 <div className={wrapSwitchClass}>
                   <Switch
+                    label={t('enable_tun_device')}
                     checked={configState['tun']?.enable}
                     onChange={(value: boolean) =>
                       handleInputOnChange({ name: 'enable', value: value })
@@ -223,6 +246,7 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
               <div>
                 <div className={labelClass}>TUN IP Stack</div>
                 <Select
+                  aria-label="TUN IP Stack"
                   options={TUN_STACK_OPTIONS}
                   selected={configState.tun?.stack?.toLowerCase()}
                   onChange={(e) => handleInputOnChange({ name: 'stack', value: e.target.value })}
@@ -232,6 +256,8 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
                 <div className={labelClass}>Device Name</div>
                 <Input
                   name="device name"
+                  readOnly={formRows}
+                  aria-label="Device Name"
                   value={configState.tun?.device}
                   onChange={handleInputOnBlur}
                 />
@@ -240,6 +266,8 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
                 <div className={labelClass}>Interface Name</div>
                 <Input
                   name="interface name"
+                  readOnly={formRows}
+                  aria-label="Interface Name"
                   value={configState['interface-name'] || ''}
                   onChange={handleInputOnBlur}
                 />
@@ -248,12 +276,12 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
           </div>
         )}
 
-        <div className={cardClass}>
-          <div className={sectionTitleClass}>
-            <Wrench size={20} />
+        <div className={cardClass} {...section('management')}>
+          <Heading className={sectionTitleClass}>
+            {!luci && !mac && <Wrench size={20} />}
             {t('management')}
-          </div>
-          <div className={sectionClass}>
+          </Heading>
+          <div className={`yacd-management ${sectionClass}`}>
             {isMihomo && (
               <div>
                 <div className={labelClass}>{coreMeta.name}</div>
@@ -293,8 +321,10 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
             )}
             {isMihomo && (
               <div>
-                <div className={labelClass}>Yacd</div>
-                <VersionLine version={__VERSION__} link={YACD_REPO_URL} />
+                <div className={labelClass}>
+                  <span className="normal-case">{t('app_name')}</span>
+                </div>
+                <VersionLine version={__VERSION__} link={REPO_URL} />
                 <Button
                   start={<CloudDownload size={16} />}
                   label={t('upgrade_ui')}
@@ -351,18 +381,19 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
           </div>
         </div>
 
-        <div className={cardClass}>
-          <div className={sectionTitleClass}>
-            <Monitor size={20} />
+        <div className={cardClass} {...section('dashboard')}>
+          <Heading className={sectionTitleClass}>
+            {!luci && !mac && <Monitor size={20} />}
             {t('dashboard')}
-          </div>
+          </Heading>
           <div className={sectionClass}>
             <SkinSettings />
 
-            <div>
+            <div className="yacd-language">
               <div className={labelClass}>{t('lang')}</div>
               <div>
                 <Select
+                  aria-label={t('lang')}
                   options={LANGUAGE_OPTIONS}
                   selected={i18n.language}
                   onChange={(e) => i18n.changeLanguage(e.target.value)}
@@ -370,7 +401,7 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
               </div>
             </div>
 
-            <div>
+            <div className="yacd-chart-options">
               <div className={labelClass}>{t('chart_style')}</div>
               <Selection2
                 OptionComponent={TrafficChartSample}
@@ -384,16 +415,19 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
 
             {isMihomo ? null : (
               <div>
-                <div className={labelClass}>Yacd</div>
-                <VersionLine version={__VERSION__} link={YACD_REPO_URL} />
+                <div className={labelClass}>
+                  <span className="normal-case">{t('app_name')}</span>
+                </div>
+                <VersionLine version={__VERSION__} link={REPO_URL} />
               </div>
             )}
 
-            <div>
+            <div className="yacd-current-backend">
               <div className={labelClass}>
                 {t('current_backend')}
-                <p>{`${coreMeta.name} ${apiConfig?.baseURL}`}</p>
+                {!luci && <p>{backendAddress}</p>}
               </div>
+              {luci && <span>{backendAddress}</span>}
               {!isMihomo && version.version ? (
                 <VersionLine version={version.version} link={coreMeta.link} />
               ) : null}
@@ -404,7 +438,7 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
               />
             </div>
 
-            <div className="col-span-full min-w-0">
+            <div className="yacd-tab-title-settings col-span-full min-w-0">
               <TabTitleSettings
                 config={tabTitle}
                 onChange={(next) => updateAppConfig('tabTitle', next)}
@@ -417,9 +451,55 @@ function ConfigContent({ configs, selectedChartStyleIndex, apiConfig, tabTitle }
   );
 }
 
+// Retain a rejected edit locally. The mutation still rolls back the shared config cache.
+function PortInput({
+  apiConfig,
+  field,
+  value,
+}: {
+  apiConfig: ClashAPIConfig;
+  field: PortField;
+  value?: number;
+}) {
+  const [draft, setDraft] = React.useState<string>();
+  const { mutate, isPending, isError, reset } = useUpdateConfigsMutation(apiConfig);
+  return (
+    <Input
+      name={field.key}
+      aria-label={field.label}
+      type="number"
+      inputMode="numeric"
+      min={0}
+      max={65535}
+      required
+      value={draft ?? value ?? ''}
+      readOnly={isPending}
+      aria-invalid={isError || undefined}
+      onChange={(event) => {
+        if (isError) reset();
+        setDraft(event.target.value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && event.currentTarget.reportValidity())
+          event.currentTarget.blur();
+        if (event.key === 'Escape') {
+          reset();
+          setDraft(undefined);
+        }
+      }}
+      onBlur={(event) => {
+        if (draft === undefined || !event.currentTarget.validity.valid || isPending) return;
+        const port = event.currentTarget.valueAsNumber;
+        if (port === value) setDraft(undefined);
+        else mutate({ [field.key]: port }, { onSuccess: () => setDraft(undefined) });
+      }}
+    />
+  );
+}
+
 function VersionLine({ version, link }: { version: string; link: string }) {
   return (
-    <div className="flex min-h-10 items-center gap-2.5">
+    <div className="yacd-version flex min-h-10 items-center gap-2.5">
       <span className="font-mono">{version}</span>
       <a
         className="inline-flex text-muted-foreground hover:text-foreground-strong"

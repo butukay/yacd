@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import { Check, Copy, X } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { cn } from '~/lib/utils';
 import { getDateFnsLocale } from '~/misc/date-locale';
 import prettyBytes from '~/misc/pretty-bytes';
 import { formatElapsed } from '~/modules/connections/utils';
+import { resolvedSkinAtom } from '~/store/app';
 import { FormattedConn } from '~/store/connections';
 
 type Props = {
@@ -130,7 +132,21 @@ export default function ConnectionDetailModal({
   const { t, i18n } = useTranslation();
   const [showRaw, setShowRaw] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const skin = useAtomValue(resolvedSkinAtom);
+  const manageFocus = skin === 'graphite-lavender' || skin === 'mac';
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    if (!manageFocus) return;
+    const dialog = dialogRef.current;
+    const trigger = document.activeElement;
+    dialog?.querySelector('button')?.focus({ preventScroll: true });
+    return () => {
+      if (trigger instanceof HTMLElement && document.activeElement === document.body)
+        trigger.focus({ preventScroll: true });
+    };
+  }, [manageFocus]);
 
   React.useEffect(() => {
     return () => {
@@ -194,6 +210,21 @@ export default function ConnectionDetailModal({
       />
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[21] flex flex-col w-[min(468px,calc(100%-32px))] max-h-[calc(100%-32px)] rounded-2xl bg-popover border border-border shadow-popover overflow-hidden transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] starting:opacity-0 starting:[transform:translateY(4px)_scale(0.98)] motion-reduce:transition-none max-[768px]:fixed max-[768px]:top-auto max-[768px]:left-2.5 max-[768px]:right-2.5 max-[768px]:bottom-[max(10px,env(safe-area-inset-bottom))] max-[768px]:translate-none max-[768px]:z-[150] max-[768px]:w-auto max-[768px]:max-h-[min(82dvh,600px)] max-[768px]:duration-200 max-[768px]:starting:[transform:translateY(16px)]"
+        ref={dialogRef}
+        onKeyDown={
+          manageFocus
+            ? (event) => {
+                if (event.key !== 'Tab') return;
+                const items = event.currentTarget.querySelectorAll('button:enabled');
+                const first = items[0] as HTMLButtonElement;
+                const last = items[items.length - 1] as HTMLButtonElement;
+                if (event.target === (event.shiftKey ? first : last)) {
+                  event.preventDefault();
+                  (event.shiftKey ? last : first).focus();
+                }
+              }
+            : undefined
+        }
         role="dialog"
         aria-modal="true"
         aria-label={t('conn_details')}

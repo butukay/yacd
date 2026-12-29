@@ -36,7 +36,7 @@ export const SKIN_META: Record<ResolvedSkin, SkinMeta> = {
   iphone: {
     id: 'iphone',
     labelKey: 'skin_iphone',
-    defaultLabel: 'iPhone',
+    defaultLabel: 'iOS 27',
     swatches: {
       dark: ['#000000', '#1c1c1e', '#0a84ff'],
       light: ['#f2f2f7', '#ffffff', '#007aff'],
@@ -51,12 +51,12 @@ export const SKIN_META: Record<ResolvedSkin, SkinMeta> = {
     labelKey: 'skin_mac',
     defaultLabel: 'macOS',
     swatches: {
-      dark: ['#1e1e1e', '#28282a', '#3b72c9'],
-      light: ['#f5f5f7', '#ececed', '#007aff'],
+      dark: ['#1e1e20', '#282c3a', '#0a84ff'],
+      light: ['#ffffff', '#dee8fc', '#007aff'],
     },
     themeColor: {
-      dark: '#1e1e1e',
-      light: '#f5f5f7',
+      dark: '#1e1e20',
+      light: '#ffffff',
     },
   },
   openwrt: {
@@ -64,12 +64,12 @@ export const SKIN_META: Record<ResolvedSkin, SkinMeta> = {
     labelKey: 'skin_openwrt',
     defaultLabel: 'OpenWrt LuCI',
     swatches: {
-      dark: ['#1a1a1a', '#242424', '#0099e5'],
-      light: ['#f5f5f5', '#ffffff', '#0069d6'],
+      dark: ['#222222', '#282828', '#4da1c0'],
+      light: ['#ffffff', '#f9f9f9', '#1976d2'],
     },
     themeColor: {
-      dark: '#1a1a1a',
-      light: '#f5f5f5',
+      dark: '#222222',
+      light: '#333333',
     },
   },
 };
@@ -80,6 +80,12 @@ export function isResolvedSkin(value: unknown): value is ResolvedSkin {
 
 export function isSkinPreference(value: unknown): value is SkinPreference {
   return value === 'auto' || isResolvedSkin(value);
+}
+
+export function parseSkinPreference(value: string | undefined): SkinPreference | undefined {
+  if (value === 'macos') return 'mac';
+  if (value === 'ios' || value === 'ios27') return 'iphone';
+  return isSkinPreference(value) ? value : undefined;
 }
 
 function isEmbeddedInLuci(): boolean {
@@ -115,7 +121,9 @@ export function detectPlatformSkin(): ResolvedSkin {
 
   const isIOS =
     /iPhone|iPod|iPad/i.test(ua) ||
-    (/Mac/i.test(platform) && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1);
+    (/Mac/i.test(platform) &&
+      typeof navigator.maxTouchPoints === 'number' &&
+      navigator.maxTouchPoints > 1);
   if (isIOS) {
     return 'iphone';
   }

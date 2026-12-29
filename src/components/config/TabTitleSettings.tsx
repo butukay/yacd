@@ -96,9 +96,10 @@ export function TabTitleSettings({ config, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex min-h-10 items-center justify-between gap-4">
+      <div className="yacd-title-toggle flex min-h-10 items-center justify-between gap-4">
         <span className="text-[0.85rem] text-muted-foreground">{t('tab_title')}</span>
         <Switch
+          label={t('tab_title')}
           checked={config.enabled}
           onChange={(enabled: boolean) => onChange({ ...config, enabled })}
         />
@@ -106,7 +107,7 @@ export function TabTitleSettings({ config, onChange }: Props) {
 
       {config.enabled ? (
         <>
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="yacd-title-preview flex min-w-0 items-center gap-3">
             <span className="shrink-0 text-[0.78rem] text-muted-foreground">
               {t('tab_title_preview')}
             </span>
@@ -133,7 +134,7 @@ export function TabTitleSettings({ config, onChange }: Props) {
             addLabel={t('tab_title_add')}
           />
 
-          <div className="flex flex-wrap gap-x-6 gap-y-4">
+          <div className="yacd-title-options flex flex-wrap gap-x-6 gap-y-4">
             <label className="flex items-center gap-2.5 text-[0.85rem] whitespace-nowrap text-muted-foreground">
               <span>{t('tab_title_separator')}</span>
               <Select

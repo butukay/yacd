@@ -6,6 +6,7 @@ import { loadState, saveState } from '~/misc/storage';
 import { trimTrailingSlash } from '~/misc/utils';
 import {
   isSkinPreference,
+  parseSkinPreference,
   resolveColorScheme,
   resolveSkin,
   SKIN_META,
@@ -79,7 +80,7 @@ const defaultState: StateApp = {
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
   selectedChartStyleIndex: 0,
   theme: 'auto',
-  skin: 'auto',
+  skin: __DEFAULT_SKIN__,
 
   collapsibleIsOpen: {},
   // how proxies are sorted in a group or provider
@@ -214,11 +215,11 @@ function createInitialAppState(): StateApp {
   if (query.theme === 'dark' || query.theme === 'light' || query.theme === 'auto') {
     s.theme = query.theme;
   }
-  const skinParam = query.skin ?? query.style;
-  if (isSkinPreference(skinParam)) {
+  const skinParam = parseSkinPreference(query.skin ?? query.style);
+  if (skinParam) {
     s.skin = skinParam;
   } else if (!isSkinPreference(s.skin)) {
-    s.skin = 'auto';
+    s.skin = __DEFAULT_SKIN__;
   }
   if (query.title) {
     document.title = decodeURIComponent(query.title);

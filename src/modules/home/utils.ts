@@ -62,6 +62,10 @@ export function formatCount(value: number) {
 
 /** 把配色里的 rgb()/rgba() 颜色换成指定透明度 */
 export function withAlpha(color: string, alpha: number) {
+  if (/^#[0-9a-f]{6}$/i.test(color)) {
+    const rgb = parseInt(color.slice(1), 16);
+    return `rgba(${rgb >> 16}, ${(rgb >> 8) & 255}, ${rgb & 255}, ${alpha})`;
+  }
   const matched = color.match(/rgba?\(([^)]+)\)/);
   if (!matched) return color;
   const [r, g, b] = matched[1].split(',').map((x) => parseFloat(x));

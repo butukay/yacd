@@ -29,7 +29,7 @@ function Legend({
 }) {
   const { value, unit } = splitTrafficRate(rate);
   return (
-    <div className="flex min-w-[104px] flex-col items-start md:items-end">
+    <div className="yacd-rate flex min-w-[104px] flex-col items-start md:items-end">
       <span className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
         <span
           className="inline-block size-2 shrink-0 rounded-full"
@@ -69,7 +69,7 @@ export default function TrafficCard({ apiConfig, selectedChartStyleIndex }: Prop
 
   return (
     <section className="yacd-card yacd-traffic-card flex min-w-0 flex-col rounded-card border border-separator bg-card p-5 shadow-card md:col-span-2">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="yacd-traffic-header flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="m-0 text-base font-bold text-foreground-strong">
             {t('realtime_traffic')}
@@ -91,7 +91,7 @@ export default function TrafficCard({ apiConfig, selectedChartStyleIndex }: Prop
             )}
           </div>
         </div>
-        <div className="flex gap-7">
+        <div className="yacd-rates flex gap-7">
           <Legend
             label={t('Download')}
             color={style.down.borderColor}
@@ -106,7 +106,7 @@ export default function TrafficCard({ apiConfig, selectedChartStyleIndex }: Prop
           />
         </div>
       </div>
-      <div className="mt-3.5 h-[236px]">
+      <div className="yacd-traffic-plot mt-3.5 h-[236px]">
         {isLoading ? (
           <Skeleton height="100%" radius={8} />
         ) : (

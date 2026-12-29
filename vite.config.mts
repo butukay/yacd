@@ -1,15 +1,18 @@
+import * as path from 'path';
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import * as path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import pkg from './package.json' with { type: 'json' };
+import { isResolvedSkin } from './src/modules/skin';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: {
     __VERSION__: JSON.stringify(pkg.version),
+    __DEFAULT_SKIN__: JSON.stringify(isResolvedSkin(mode) ? mode : 'auto'),
   },
   base: './',
   server: {
@@ -38,10 +41,10 @@ export default defineConfig({
       strategies: 'injectManifest',
       injectRegister: false,
       base: './',
-      includeAssets: ['yacd.ico', 'yacd.png', 'apple-touch-icon-precomposed.png'],
+      includeAssets: ['yacd.svg', 'yacd.ico', 'yacd.png', 'apple-touch-icon-precomposed.png'],
       manifest: {
         id: './',
-        name: 'Yacd - Yet Another Clash Dashboard',
+        name: 'yacd - Yet Another Clash Dashboard',
         short_name: 'yacd',
         description: 'Yet Another Clash Dashboard',
         start_url: './',
@@ -72,4 +75,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

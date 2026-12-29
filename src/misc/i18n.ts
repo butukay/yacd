@@ -19,7 +19,12 @@ i18next
   .use(LanguageDetector)
   .init({
     debug: import.meta.env.DEV,
-    // resources,
+    // Use English unless the URL or an explicit in-app choice overrides it.
+    detection: {
+      order: ['querystring', 'localStorage'],
+      lookupLocalStorage: 'yacd.language',
+      caches: ['localStorage'],
+    },
     backend: {
       loadPath: '/__{{lng}}/{{ns}}.json',
       request: function (
@@ -48,7 +53,7 @@ i18next
             p = allLocales.ru;
             break;
           default:
-            p = allLocales.zh_cn;
+            p = allLocales.en;
             break;
         }
 

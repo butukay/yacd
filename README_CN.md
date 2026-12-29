@@ -4,7 +4,7 @@
 
 安装[twemoji](https://github.com/mozilla/twemoji-colr/releases)以在 Windows 系统上更好地显示表情符号。
 
-网站 http://yacd.metacubex.one 是通过 HTTP 提供服务的，而不是 HTTPS，因为许多浏览器会阻止从 HTTPS 网站请求 HTTP 资源。如果认为这不安全，可以下载[gh-pages 的 zip 文件](https://github.com/MetaCubeX/yacd/archive/gh-pages.zip)，解压缩并使用 Web 服务器（如 Nginx）提供这些静态文件。
+[在线打开 yacd](https://butukay.github.io/yacd/) 或下载 [通用版 dashboard.zip](https://butukay.github.io/yacd/dashboard.zip)。其他设备可选用 [macOS](https://butukay.github.io/yacd/dashboard-mac.zip)、[iPhone 和 iPad](https://butukay.github.io/yacd/dashboard-iphone.zip)、[OpenWrt LuCI](https://butukay.github.io/yacd/dashboard-openwrt.zip) 或 [Graphite Lavender](https://butukay.github.io/yacd/dashboard-graphite-lavender.zip) 版本。每个版本均可在设置中切换界面。
 
 **支持的 URL 查询参数**
 

@@ -1,33 +1,17 @@
 import { useAtomValue } from 'jotai';
-import {
-  Activity,
-  ArrowLeftRight,
-  Globe,
-  ListFilter,
-  Moon,
-  ScrollText,
-  Settings,
-  Sun,
-} from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
+import AppLogo from '~/components/shared/AppLogo';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { switchTheme, themeAtom } from '~/store/app';
 
+import { IphoneTabIcon } from './IphoneTabIcon';
 import type { SkinShellProps } from './types';
-
-const navIcons = {
-  activity: Activity,
-  globe: Globe,
-  command: ListFilter,
-  link: ArrowLeftRight,
-  file: ScrollText,
-  settings: Settings,
-};
 
 const statusInfo = {
   checking: { label: 'backend_checking', dot: 'bg-warn' },
@@ -45,7 +29,7 @@ function MobileThemeButton() {
   return (
     <button
       type="button"
-      className="ios-theme grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-primary focus-visible:outline-2 focus-visible:outline-ring"
+      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
       aria-label={`${t('switch_theme')} · ${t(dark ? 'color_mode_light' : 'color_mode_dark')}`}
       onClick={() => switchTheme(dark ? 'light' : 'dark')}
     >
@@ -54,7 +38,13 @@ function MobileThemeButton() {
   );
 }
 
-function Navigation({ pages, currentPath }: Pick<SkinShellProps, 'pages' | 'currentPath'>) {
+function Navigation({
+  pages,
+  currentPath,
+  mobile,
+}: Pick<SkinShellProps, 'pages' | 'currentPath'> & { mobile: boolean }) {
+  const { t } = useTranslation();
+  const veryNarrow = useMediaQuery('(max-width: 364px)');
   const { containerRef, indicatorRef } = useSlidingIndicator('[aria-current="page"]');
 
   return (
@@ -66,17 +56,21 @@ function Navigation({ pages, currentPath }: Pick<SkinShellProps, 'pages' | 'curr
           className="ios-nav-indicator pointer-events-none absolute top-0 left-0 opacity-0"
         />
         {pages.map(({ to, iconId, label }) => {
-          const Icon = navIcons[iconId];
           const active = currentPath === to;
+          let caption = label;
+          if (to === '/connections')
+            caption = mobile ? t('Conns', { context: 'compact' }) : t('Connections');
+          if (veryNarrow && to === '/configs') caption = t('Config', { context: 'compact' });
           return (
             <Link
               key={to}
               to={to}
               aria-current={active ? 'page' : undefined}
               className="ios-nav-link relative flex min-w-0 items-center no-underline select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              aria-label={to === '/connections' ? t('Connections') : label}
             >
-              <Icon size={20} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" aria-hidden />
-              <span className="max-w-full truncate">{label}</span>
+              <IphoneTabIcon id={iconId} selected={active} />
+              <span className="max-w-full truncate">{caption}</span>
             </Link>
           );
         })}
@@ -99,7 +93,11 @@ export function IphoneShell({
   const { t } = useTranslation();
   const mobile = useMediaQuery('(max-width: 768px)');
   const status = t(statusInfo[backendStatus].label);
-  const navigation = <Navigation pages={pages} currentPath={currentPath} />;
+  const version =
+    coreVersion && coreName && !coreVersion.startsWith(coreName)
+      ? `${coreName} ${coreVersion}`
+      : coreVersion;
+  const navigation = <Navigation pages={pages} currentPath={currentPath} mobile={mobile} />;
   const backend = (
     <div className="ios-backend min-w-0" data-status={backendStatus}>
       <BackendSwitcher
@@ -115,7 +113,7 @@ export function IphoneShell({
     <div className="ios-shell fixed inset-0 flex bg-background text-foreground">
       {mobile ? (
         <>
-          <header className="ios-utility flex shrink-0 items-center justify-between gap-3">
+          <header className="ios-utility absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2">
             {backend}
             <span role="status" className="sr-only">
               {status}
@@ -125,14 +123,15 @@ export function IphoneShell({
           {navigation}
         </>
       ) : (
-        <aside className="ios-sidebar flex w-[224px] shrink-0 flex-col overflow-y-auto">
-          <header className="px-3 pt-2 pb-5">
-            <div className="text-[30px] leading-tight font-bold tracking-tight text-foreground-strong">
-              yacd
+        <aside className="ios-sidebar m-3 flex w-[228px] shrink-0 flex-col overflow-y-auto rounded-[26px] p-3">
+          <header className="px-3 pt-2 pb-6">
+            <div className="flex items-center gap-2.5 text-[30px] leading-tight font-bold tracking-tight">
+              <AppLogo size={32} />
+              {t('app_name')}
             </div>
             <div
               role="status"
-              title={status}
+              title={version ?? status}
               className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium"
             >
               <span
@@ -140,31 +139,15 @@ export function IphoneShell({
                 className={`size-2 shrink-0 rounded-full ${statusInfo[backendStatus].dot}`}
               />
               <span className="truncate">
-                {backendStatus === 'connected' && coreName ? (
-                  <>
-                    {coreName}
-                    <span className="sr-only"> {status}</span>
-                  </>
-                ) : (
-                  status
-                )}
+                {version ?? status}
+                {version && <span className="sr-only"> {status}</span>}
               </span>
             </div>
           </header>
           {navigation}
-          <footer className="mt-auto flex flex-col gap-2 pt-6">
+          <footer className="mt-auto flex items-center justify-between gap-2 pt-6">
             {backend}
-            <div className="flex items-center gap-2 px-1">
-              <ThemeSwitcher />
-              {coreVersion && (
-                <span
-                  className="truncate text-xs text-muted-foreground tabular-nums"
-                  title={coreVersion}
-                >
-                  {coreVersion}
-                </span>
-              )}
-            </div>
+            <ThemeSwitcher />
           </footer>
         </aside>
       )}
@@ -173,6 +156,7 @@ export function IphoneShell({
         data-page={currentPath}
         className="ios-content min-h-0 min-w-0 flex-1 overflow-auto"
       >
+        {currentPath === '/configs' && <h1 className="ios-config-title">{t('Config')}</h1>}
         {children}
       </main>
     </div>

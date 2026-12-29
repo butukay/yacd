@@ -32,6 +32,8 @@ export interface CurvedAreaSeriesOptions extends CustomSeriesOptions {
   topColor: string;
   bottomColor: string;
   lineWidth: number;
+  lineDash: number[];
+  straight: boolean;
   crosshairMarkerVisible: boolean;
   crosshairMarkerRadius: number;
   crosshairMarkerBorderWidth: number;
@@ -191,8 +193,12 @@ class CurvedAreaRenderer implements ICustomSeriesPaneRenderer {
           const first = points[drawStart];
           ctx.moveTo(sx(first.x), sy(first.y));
           for (let i = drawStart + 1; i < drawEnd; i++) {
-            const [cp1, cp2] = getControlPoints(points, i);
             const cur = points[i];
+            if (options.straight) {
+              ctx.lineTo(sx(cur.x), sy(cur.y));
+              continue;
+            }
+            const [cp1, cp2] = getControlPoints(points, i);
             ctx.bezierCurveTo(sx(cp1.x), sy(cp1.y), sx(cp2.x), sy(cp2.y), sx(cur.x), sy(cur.y));
           }
           return { firstX: sx(first.x), lastX: sx(points[drawEnd - 1].x) };
@@ -217,6 +223,7 @@ class CurvedAreaRenderer implements ICustomSeriesPaneRenderer {
         ctx.lineJoin = 'round';
         ctx.lineWidth = options.lineWidth * verticalPixelRatio;
         ctx.strokeStyle = options.lineColor;
+        ctx.setLineDash(options.lineDash.map(sx));
         ctx.stroke();
 
         ctx.restore();
@@ -260,6 +267,8 @@ class CurvedAreaPaneView implements ICustomSeriesPaneView<
       topColor: 'rgba(41, 98, 255, 0.28)',
       bottomColor: 'rgba(41, 98, 255, 0.02)',
       lineWidth: 2,
+      lineDash: [],
+      straight: false,
       crosshairMarkerVisible: true,
       crosshairMarkerRadius: 4,
       crosshairMarkerBorderWidth: 2,
@@ -367,8 +376,9 @@ class CrosshairMarkerPrimitive implements ISeriesPrimitive<Time> {
 export function addCurvedAreaSeries(
   chart: IChartApi,
   options?: SeriesPartialOptions<CurvedAreaSeriesOptions>,
+  paneIndex = 0,
 ): CurvedAreaSeriesApi {
-  const series = chart.addCustomSeries(new CurvedAreaPaneView(), options);
+  const series = chart.addCustomSeries(new CurvedAreaPaneView(), options, paneIndex);
   series.attachPrimitive(new CrosshairMarkerPrimitive());
   return series;
 }

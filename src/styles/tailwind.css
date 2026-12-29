@@ -1,9 +1,16 @@
 @import './fonts.css';
 @import 'tailwindcss';
 @import './skins/graphite-lavender.css';
+@import './skins/graphite-overview.css';
 @import './skins/iphone.css';
 @import './skins/mac.css';
+@import './skins/mac-overview.css';
+@import './skins/mac-config.css';
+@import './skins/mac-proxies.css';
+@import './skins/mac-lists.css';
 @import './skins/openwrt.css';
+@import './skins/openwrt-config.css';
+@import './skins/openwrt-proxies.css';
 
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {

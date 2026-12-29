@@ -1,0 +1,252 @@
+:root[data-skin='mac'] .mac-overview {
+  --overview-gap: clamp(18px, 3.4dvh, 32px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: var(--overview-gap) var(--mac-gutter, 24px) var(--mac-gutter, 24px);
+  color: var(--fg-strong);
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+
+  h2 {
+    margin: 0;
+    font: 700 clamp(19px, 2.45cqi, 23px)/1.25 var(--app-font-sans);
+    letter-spacing: -0.035em;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  header > :last-child:not(h2) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fg-muted);
+    font-size: clamp(13px, 1.85cqi, 15px);
+  }
+  .mac-traffic {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    header h2 {
+      font-size: clamp(21px, 3cqi, 26px);
+    }
+    button {
+      background: var(--bg-accent-soft);
+      color: var(--accent-primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 100px;
+      cursor: pointer;
+      &:hover {
+        filter: brightness(0.94);
+      }
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 24% 27% 28% 21%;
+      margin: var(--overview-gap) 0;
+      > div:nth-child(3) {
+        border-left: 1px solid var(--bd-separator);
+        padding-left: 5.5cqi;
+      }
+    }
+    dt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--fg-muted);
+      font-size: clamp(13px, 1.7cqi, 15px);
+      font-weight: 500;
+      letter-spacing: -0.012em;
+      span {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+      }
+    }
+    .yacd-traffic-plot {
+      flex: 1;
+      min-height: 236px;
+      position: relative;
+      > div:first-child {
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+  .mac-time-labels {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    height: 24px;
+    pointer-events: none;
+    color: var(--fg-muted);
+    font-size: 12px;
+    line-height: 18px;
+    border-top: 1px solid var(--bd-separator);
+    span {
+      width: 0;
+      &::before {
+        display: block;
+        content: '';
+        height: 5px;
+        border-left: 1px solid var(--bd-separator);
+      }
+    }
+    time {
+      display: block;
+      width: max-content;
+      transform: translateX(-50%);
+    }
+    span:last-child time {
+      transform: translateX(-100%);
+    }
+    @container (345px < width <= 550px) {
+      &[data-intervals='6'] span:nth-child(even) {
+        display: none;
+      }
+    }
+    @container (max-width: 345px) {
+      span:not(:first-child, :last-child, :nth-child(4)) {
+        display: none;
+      }
+    }
+  }
+
+  dd,
+  strong {
+    display: block;
+    font-size: clamp(21px, 3.82cqi, 36px);
+    font-weight: 700;
+    line-height: 1.22;
+    margin: 5px 0 0;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .mac-summary {
+    display: grid;
+    grid-template-columns: 47% 53%;
+    margin-top: var(--overview-gap);
+    padding-top: var(--overview-gap);
+    border-top: 1px solid var(--bd-separator);
+    gap: 0;
+    section {
+      min-width: 0;
+    }
+  }
+  .mac-memory {
+    display: flex;
+    flex-direction: column;
+    padding-right: 3.5cqi;
+    border-right: 1px solid var(--bd-separator);
+    strong {
+      margin-top: 12px;
+    }
+    .yacd-memory-plot {
+      margin-top: 6px;
+      min-height: 62px;
+      flex: 1;
+      position: relative;
+      > div {
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+  .mac-activity {
+    padding-left: 4.2cqi;
+    font-size: clamp(14px, 1.95cqi, 16px);
+    letter-spacing: -0.012em;
+    h2 {
+      margin-bottom: 5px;
+    }
+    :is(a, div) {
+      display: flex;
+      align-items: center;
+      min-height: clamp(36px, 5.25dvh, 50px);
+      padding-block: 6px;
+      gap: 10px;
+      border-bottom: 1px solid var(--bd-separator);
+      span {
+        flex: 1;
+      }
+    }
+    div {
+      padding-right: 26px;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+      svg {
+        color: var(--fg-muted);
+      }
+      &:is(:hover, :focus-visible) {
+        color: var(--accent-primary);
+        svg {
+          color: inherit;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 620px) {
+    --overview-gap: 18px;
+  }
+  @container (max-width: 560px) {
+    .mac-traffic {
+      .yacd-traffic-plot {
+        min-height: clamp(182px, 26dvh, 236px);
+      }
+      dl {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 16px;
+        > div:nth-child(3) {
+          border-left: 0;
+          padding-left: 0;
+        }
+      }
+    }
+    dd,
+    strong {
+      font-size: clamp(21px, 6cqi, 27px);
+    }
+    .mac-summary {
+      grid-template-columns: 1fr;
+      gap: var(--overview-gap);
+    }
+    .mac-memory {
+      padding-right: 0;
+      border-right: 0;
+    }
+    .mac-activity {
+      padding-left: 0;
+      :is(a, div) {
+        min-height: 44px;
+      }
+    }
+  }
+  @container (max-width: 370px) {
+    .mac-traffic header h2 {
+      font-size: 19px;
+    }
+    header > :last-child:not(h2) {
+      font-size: 12px;
+    }
+    dd,
+    strong {
+      font-size: clamp(17px, 6cqi, 21px);
+    }
+  }
+}

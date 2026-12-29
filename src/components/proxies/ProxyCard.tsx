@@ -41,6 +41,7 @@ export function ProxyCardHeader({
   isOpen,
   toggle,
   badges,
+  summary,
   latency,
   latencyColor,
   onTest,
@@ -52,6 +53,7 @@ export function ProxyCardHeader({
   isOpen: boolean;
   toggle: () => void;
   badges?: React.ReactNode;
+  summary?: React.ReactNode;
   latency?: number;
   latencyColor?: string;
   onTest?: () => void;
@@ -61,7 +63,7 @@ export function ProxyCardHeader({
   const { t } = useTranslation();
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         toggle();
       }
@@ -71,7 +73,7 @@ export function ProxyCardHeader({
 
   return (
     <div
-      className="group/card-header flex items-center gap-2 min-w-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4 focus-visible:rounded-md"
+      className="yacd-proxy-header group/card-header flex items-center gap-2 min-w-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4 focus-visible:rounded-md"
       onClick={toggle}
       onKeyDown={handleKeyDown}
       role="button"
@@ -90,7 +92,7 @@ export function ProxyCardHeader({
         </span>
       ) : null}
       {badges}
-      <span className="flex-1 min-w-2" />
+      {summary || <span className="flex-1 min-w-2" />}
       <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
         {extraActions}
         {onTest ? (
@@ -108,7 +110,7 @@ export function ProxyCardHeader({
       </div>
       {typeof latency === 'number' && latency > 0 ? (
         <span
-          className="shrink-0 font-mono text-[0.8rem] font-medium"
+          className="yacd-latency shrink-0 font-mono text-[0.8rem] font-medium"
           style={{ color: latencyColor }}
         >
           {latency} ms
@@ -167,7 +169,7 @@ const AvailabilityBar = memo(function AvailabilityBar({
     <div className="w-full max-w-[220px] flex items-center" title={`${available}/${total}`}>
       <div className="flex-1 h-[5px] rounded-[3px] bg-secondary overflow-hidden">
         <div
-          className="h-full rounded-[3px] bg-[#67c23a] transition-[width] duration-400 ease-in-out"
+          className="yacd-availability h-full rounded-[3px] bg-[#67c23a] transition-[width] duration-400 ease-in-out"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -218,7 +220,7 @@ export function ProxyCardStatusRow({
   const showBar = itemCount > dotsPerRow;
 
   return (
-    <div className="flex items-center gap-3 mt-2 min-h-[22px]">
+    <div className="yacd-proxy-status flex items-center gap-3 mt-2 min-h-[22px]">
       {nowName ? (
         <span
           className="inline-flex items-center gap-1.5 flex-[0_1_auto] min-w-0 text-[0.8rem] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis"

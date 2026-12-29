@@ -1,7 +1,9 @@
+import { useAtomValue } from 'jotai';
 import { ChevronRight, Filter, Pin, PinOff, Search, X, Zap } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { GraphiteProxyList } from '~/components/proxies/GraphiteProxyList';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
 import { cn } from '~/lib/utils';
@@ -21,6 +23,7 @@ import {
   ProxiesAppConfig,
   resolveChain,
 } from '~/modules/proxies/utils';
+import { resolvedSkinAtom } from '~/store/app';
 import { FormattedConn } from '~/store/connections';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
@@ -276,10 +279,25 @@ export default function ProxySwitcherOverlay({
   onClose,
 }: Props) {
   const { t } = useTranslation();
+  const graphite = useAtomValue(resolvedSkinAtom) === 'graphite-lavender';
   const isMobile = useMediaQuery('(max-width: 768px)');
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const [searchText, setSearchText] = useState('');
+
+  useEffect(() => {
+    if (!graphite) return;
+    const trigger = document.activeElement;
+    const panel = panelRef.current;
+    panel?.querySelector('input')?.focus({ preventScroll: true });
+    return () => {
+      if (
+        trigger instanceof HTMLElement &&
+        (document.activeElement === document.body || panel?.contains(document.activeElement))
+      )
+        trigger.focus({ preventScroll: true });
+    };
+  }, [graphite]);
 
   // Clear local node search when switching target group.
   useEffect(() => {
@@ -462,7 +480,7 @@ export default function ProxySwitcherOverlay({
       />
       <aside
         ref={panelRef}
-        className="absolute top-2.5 right-2.5 bottom-2.5 z-[18] flex flex-col w-[332px] max-w-[calc(100%-20px)] rounded-[14px] bg-card border border-border shadow-popover overflow-hidden transition-[opacity,translate] duration-160 ease-out starting:opacity-0 starting:translate-x-3 motion-reduce:transition-none max-[768px]:fixed max-[768px]:top-auto max-[768px]:left-2.5 max-[768px]:right-2.5 max-[768px]:bottom-[max(10px,env(safe-area-inset-bottom))] max-[768px]:z-[150] max-[768px]:w-auto max-[768px]:max-w-none max-[768px]:h-[min(76vh,560px)] max-[768px]:rounded-2xl max-[768px]:duration-[180ms] max-[768px]:starting:translate-x-0 max-[768px]:starting:translate-y-4"
+        className="yacd-switcher absolute top-2.5 right-2.5 bottom-2.5 z-[18] flex flex-col w-[332px] max-w-[calc(100%-20px)] rounded-[14px] bg-card border border-border shadow-popover overflow-hidden transition-[opacity,translate] duration-160 ease-out starting:opacity-0 starting:translate-x-3 motion-reduce:transition-none max-[768px]:fixed max-[768px]:top-auto max-[768px]:left-2.5 max-[768px]:right-2.5 max-[768px]:bottom-[max(10px,env(safe-area-inset-bottom))] max-[768px]:z-[150] max-[768px]:w-auto max-[768px]:max-w-none max-[768px]:h-[min(76vh,560px)] max-[768px]:rounded-2xl max-[768px]:duration-[180ms] max-[768px]:starting:translate-x-0 max-[768px]:starting:translate-y-4"
         role={isMobile ? 'dialog' : 'complementary'}
         aria-modal={isMobile ? 'true' : undefined}
         aria-label={t('switch_group_node')}
@@ -713,19 +731,36 @@ export default function ProxySwitcherOverlay({
               ) : null}
             </div>
 
-            <SwitcherNodeList
-              group={group}
-              members={visibleMembers}
-              groupByProvider={appConfig.proxyGroupByProvider}
-              proxies={proxies}
-              delay={delay}
-              httpsLatencyTest={httpsLatencyTest}
-              switchableGroups={switchableGroups}
-              isResuming={isResuming}
-              onSelectNode={handleSelectNode}
-              onDrillGroup={handleDrillGroup}
-              onTestLatency={onTestLatency}
-            />
+            {graphite ? (
+              <GraphiteProxyList
+                key={selectedGroup}
+                group={group}
+                all={visibleMembers}
+                proxies={proxies}
+                delay={delay}
+                groupByProvider={appConfig.proxyGroupByProvider}
+                filter={searchSegments}
+                switchableGroups={switchableGroups}
+                onDrillGroup={handleDrillGroup}
+                isSelectable={!isResuming}
+                itemOnTapCallback={handleSelectNode}
+                onTestLatency={onTestLatency}
+              />
+            ) : (
+              <SwitcherNodeList
+                group={group}
+                members={visibleMembers}
+                groupByProvider={appConfig.proxyGroupByProvider}
+                proxies={proxies}
+                delay={delay}
+                httpsLatencyTest={httpsLatencyTest}
+                switchableGroups={switchableGroups}
+                isResuming={isResuming}
+                onSelectNode={handleSelectNode}
+                onDrillGroup={handleDrillGroup}
+                onTestLatency={onTestLatency}
+              />
+            )}
           </>
         )}
       </aside>

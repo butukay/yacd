@@ -3,6 +3,7 @@ import { Check, Contrast, Laptop, Moon, Router, Smartphone, Sparkles, Sun } from
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Select from '~/components/shared/Select';
 import { cn } from '~/lib/utils';
 import {
   detectPlatformSkin,
@@ -13,9 +14,10 @@ import {
   type SkinPreference,
   type ThemePreference,
 } from '~/modules/skin';
-import { skinAtom, switchSkin, switchTheme, themeAtom } from '~/store/app';
+import { resolvedSkinAtom, skinAtom, switchSkin, switchTheme, themeAtom } from '~/store/app';
 
-const labelClass = 'pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
+const labelClass =
+  'yacd-setting-label pt-2.5 pb-2 text-[0.85rem] tracking-[0.5px] uppercase text-muted-foreground';
 
 const skinIcons: Record<SkinPreference, React.ComponentType<{ className?: string }>> = {
   auto: Sparkles,
@@ -37,6 +39,7 @@ const COLOR_MODES: Array<{
 
 export function SkinSettings() {
   const { t } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
   const skinPref = useAtomValue(skinAtom);
   const themePref = useAtomValue(themeAtom) as ThemePreference;
   const detectedSkin = React.useMemo<ResolvedSkin>(() => detectPlatformSkin(), []);
@@ -61,11 +64,56 @@ export function SkinSettings() {
     })),
   ];
 
+  if (skin === 'graphite-lavender' || skin === 'openwrt' || skin === 'mac') {
+    return (
+      <div className="yacd-appearance">
+        <label>
+          <span className={labelClass}>{t('interface_theme')}</span>
+          <Select
+            options={skinOptions.map(({ id, label, subtitle }) => [
+              id,
+              subtitle ? `${label} · ${subtitle}` : label,
+            ])}
+            selected={skinPref}
+            onChange={(event) => switchSkin(event.target.value as SkinPreference)}
+          />
+        </label>
+        {skin === 'mac' ? (
+          <div className="mac-appearance-picker">
+            <span className={labelClass}>{t('color_mode')}</span>
+            <div className="yacd-color-modes" role="group" aria-label={t('color_mode')}>
+              {COLOR_MODES.map(({ id, labelKey }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={themePref === id}
+                  onClick={() => switchTheme(id)}
+                >
+                  <span className="mac-appearance-sample" data-mode={id} aria-hidden="true" />
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <label>
+            <span className={labelClass}>{t('color_mode')}</span>
+            <Select
+              options={COLOR_MODES.map(({ id, labelKey }) => [id, t(labelKey)])}
+              selected={themePref}
+              onChange={(event) => switchTheme(event.target.value)}
+            />
+          </label>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="col-span-full flex flex-col gap-5">
+    <div className="yacd-appearance col-span-full flex flex-col gap-5">
       <div>
         <div className={labelClass}>{t('interface_theme')}</div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="yacd-skin-options grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {skinOptions.map((option) => {
             const selected = skinPref === option.id;
             const Icon = skinIcons[option.id];
@@ -124,7 +172,7 @@ export function SkinSettings() {
 
       <div>
         <div className={labelClass}>{t('color_mode')}</div>
-        <div className="inline-flex items-center gap-1 rounded-card border border-border bg-secondary p-1">
+        <div className="yacd-color-modes inline-flex items-center gap-1 rounded-card border border-border bg-secondary p-1">
           {COLOR_MODES.map(({ id, labelKey, Icon }) => {
             const active = themePref === id;
             return (

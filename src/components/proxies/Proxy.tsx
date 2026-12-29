@@ -1,46 +1,12 @@
 import * as React from 'react';
 
 import { keyCodes } from '~/misc/keycode';
+import { getLatencyColor } from '~/modules/proxies/utils';
 import { ProxyItem } from '~/store/types';
 
 import { ProxyLatency } from './ProxyLatency';
 
 const { memo, useMemo } = React;
-
-const colorMap = {
-  // green
-  good: '#67c23a',
-  // yellow
-  normal: '#d4b75c',
-  // orange
-  bad: '#e67f3c',
-  na: '#909399',
-};
-
-function getLabelColor(
-  {
-    number,
-  }: {
-    number?: number;
-  } = {},
-  httpsTest: boolean,
-) {
-  const delayMap = {
-    good: httpsTest ? 800 : 200,
-    normal: httpsTest ? 1500 : 500,
-  };
-  // 没测过（undefined）和测出 0 都算不可用；原本靠 undefined 参与比较恒为 false 落到最后一行
-  if (typeof number !== 'number' || number === 0) {
-    return colorMap.na;
-  }
-  if (number < delayMap.good) {
-    return colorMap.good;
-  }
-  if (number < delayMap.normal) {
-    return colorMap.normal;
-  }
-  return colorMap.bad;
-}
 
 type ProxyBaseProps = {
   name: string;
@@ -68,7 +34,7 @@ export const ProxySmall = memo(function ProxySmall({
   const delay = latency?.failed ? undefined : proxy.history[proxy.history.length - 1]?.delay;
   const latencyNumber = latency?.number ?? delay;
   const color = useMemo(
-    () => getLabelColor({ number: latencyNumber }, httpsLatencyTest),
+    () => getLatencyColor(latencyNumber, httpsLatencyTest),
     [latencyNumber, httpsLatencyTest],
   );
 
@@ -162,7 +128,7 @@ export const Proxy = memo(function Proxy({
         : undefined;
   const hasLatencyNumber = typeof latencyNumber === 'number' && latencyNumber > 0;
   const color = useMemo(
-    () => getLabelColor({ number: hasLatencyNumber ? latencyNumber : undefined }, httpsLatencyTest),
+    () => getLatencyColor(hasLatencyNumber ? latencyNumber : undefined, httpsLatencyTest),
     [hasLatencyNumber, latencyNumber, httpsLatencyTest],
   );
   const isTestingLatency = Boolean(latency?.testing);
@@ -182,7 +148,7 @@ export const Proxy = memo(function Proxy({
 
   const className = useMemo(() => {
     const parts = [
-      'p-[9px_11px] relative flex flex-col gap-[5px] min-w-0 rounded-[10px] border text-foreground transition-[border-color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_rgba(59,130,246,0.25)]',
+      'yacd-proxy-node p-[9px_11px] relative flex flex-col gap-[5px] min-w-0 rounded-[10px] border text-foreground transition-[border-color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_rgba(59,130,246,0.25)]',
       now
         ? 'bg-node-active border-primary shadow-[inset_0_0_0_1px_var(--color-focus-blue)]'
         : 'bg-card border-border',
@@ -203,6 +169,7 @@ export const Proxy = memo(function Proxy({
     <div
       tabIndex={0}
       className={className}
+      data-current={now}
       onClick={doSelect}
       onKeyDown={handleKeyDown}
       role={isSelectable ? 'menuitem' : ''}
@@ -215,7 +182,7 @@ export const Proxy = memo(function Proxy({
           {name}
         </span>
         {udpLabel ? (
-          <span className="shrink-0 font-mono text-[0.6rem] font-medium leading-none tracking-[0.02em] px-[5px] py-[3px] rounded-[5px] bg-badge text-badge-foreground">
+          <span className="yacd-udp shrink-0 font-mono text-[0.6rem] font-medium leading-none tracking-[0.02em] px-[5px] py-[3px] rounded-[5px] bg-badge text-badge-foreground">
             {udpLabel}
           </span>
         ) : null}

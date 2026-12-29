@@ -13,10 +13,10 @@ import {
 import * as React from 'react';
 
 import type { MemoryStream } from '~/api/memory';
-import { chartStyles } from '~/misc/chart';
 import prettyBytes from '~/misc/pretty-bytes';
 import { addCurvedAreaSeries, type CurvedAreaSeriesApi } from '~/modules/home/curved-area-series';
 import { CHART_WINDOW, useChartTheme } from '~/modules/home/hooks';
+import { seriesStyle } from '~/modules/home/seriesStyle';
 import { createSmoothScroller, SMOOTH_OVERSCAN } from '~/modules/home/smooth-scroll';
 import { buildPaddedSeries, withAlpha } from '~/modules/home/utils';
 
@@ -29,7 +29,8 @@ export type MemoryHoverSample = {
 
 type Props = {
   stream: MemoryStream;
-  peak: number;
+  /** Omit to show just the sparkline without a peak reference line. */
+  peak?: number;
   styleIndex: number;
   onHover: (sample: MemoryHoverSample | null) => void;
 };
@@ -60,14 +61,14 @@ const memoryPriceFormat = {
   formatter: (v: number) => prettyBytes(Math.max(0, Math.round(v))),
 };
 
-export default function MemoryChart({ stream, peak, styleIndex, onHover }: Props) {
+export default function MemoryChart({ stream, peak = 0, styleIndex, onHover }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<CurvedAreaSeriesApi | null>(null);
   const peakLineRef = useRef<IPriceLine | null>(null);
 
   const theme = useChartTheme();
-  const style = chartStyles[styleIndex] || chartStyles[0];
+  const style = React.useMemo(() => seriesStyle(theme, styleIndex, 'inuse'), [theme, styleIndex]);
 
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -130,10 +131,7 @@ export default function MemoryChart({ stream, peak, styleIndex, onHover }: Props
     });
 
     const series = addCurvedAreaSeries(chart, {
-      lineColor: initialStyle.inuse.borderColor,
-      topColor: withAlpha(initialStyle.inuse.borderColor, 0.3),
-      bottomColor: withAlpha(initialStyle.inuse.borderColor, 0.02),
-      lineWidth: 2,
+      ...initialStyle,
       priceLineVisible: false,
       lastValueVisible: false,
       crosshairMarkerVisible: true,
@@ -156,7 +154,7 @@ export default function MemoryChart({ stream, peak, styleIndex, onHover }: Props
     if (peakRef.current > 0) {
       peakLineRef.current = series.createPriceLine({
         price: peakRef.current,
-        color: withAlpha(initialStyle.inuse.borderColor, 0.42),
+        color: withAlpha(initialStyle.lineColor, 0.42),
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: false,
@@ -259,14 +257,9 @@ export default function MemoryChart({ stream, peak, styleIndex, onHover }: Props
   }, [theme]);
 
   useEffect(() => {
-    const color = style.inuse.borderColor;
-    seriesRef.current?.applyOptions({
-      lineColor: color,
-      topColor: withAlpha(color, 0.3),
-      bottomColor: withAlpha(color, 0.02),
-    });
+    seriesRef.current?.applyOptions(style);
     peakLineRef.current?.applyOptions({
-      color: withAlpha(color, 0.42),
+      color: withAlpha(style.lineColor, 0.42),
     });
   }, [style]);
 
@@ -285,7 +278,7 @@ export default function MemoryChart({ stream, peak, styleIndex, onHover }: Props
     } else {
       peakLineRef.current = series.createPriceLine({
         price: peak,
-        color: withAlpha(styleRef.current.inuse.borderColor, 0.42),
+        color: withAlpha(styleRef.current.lineColor, 0.42),
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: false,

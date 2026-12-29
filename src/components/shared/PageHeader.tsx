@@ -1,9 +1,14 @@
+import { useAtomValue } from 'jotai';
 import { Search } from 'lucide-react';
-import type * as React from 'react';
+import * as React from 'react';
+import { createPortal } from 'react-dom';
 
 import { Skeleton } from '~/components/shared/Skeleton';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { cn } from '~/lib/utils';
+import { resolvedSkinAtom } from '~/store/app';
+
+import { MacToolbarTarget } from './MacToolbarTarget';
 
 export function PageHeader({
   children,
@@ -12,6 +17,12 @@ export function PageHeader({
   children: React.ReactNode;
   className?: string;
 }) {
+  const toolbar = React.useContext(MacToolbarTarget);
+  if (toolbar !== undefined) {
+    return toolbar
+      ? createPortal(<div className={cn('yacd-page-header', className)}>{children}</div>, toolbar)
+      : null;
+  }
   return (
     <header
       className={cn(
@@ -125,6 +136,7 @@ export function HeaderSearch({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const skin = useAtomValue(resolvedSkinAtom);
   return (
     <div className={cn('yacd-header-search', searchContainerClass, className)}>
       <Search
@@ -134,7 +146,8 @@ export function HeaderSearch({
       />
       {children ?? (
         <input
-          type="text"
+          type={skin === 'graphite-lavender' || skin === 'mac' ? 'search' : 'text'}
+          aria-label={placeholder}
           name="filter"
           autoComplete="off"
           value={value}
@@ -156,7 +169,7 @@ export function HeaderActions({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 shrink-0 max-[1024px]:ml-auto max-[768px]:gap-1.5',
+        'yacd-header-actions flex items-center gap-2 shrink-0 max-[1024px]:ml-auto max-[768px]:gap-1.5',
         className,
       )}
     >
@@ -169,7 +182,8 @@ type ButtonVariant = 'ghost' | 'primary' | 'danger' | 'paused';
 
 const variantClass: Record<ButtonVariant, string> = {
   ghost: 'bg-card border-border text-foreground hover:border-primary hover:text-primary',
-  primary: 'bg-primary text-primary-foreground hover:not-disabled:brightness-108 disabled:cursor-default',
+  primary:
+    'bg-primary text-primary-foreground hover:not-disabled:brightness-108 disabled:cursor-default',
   danger: 'bg-destructive text-white hover:brightness-108',
   paused: 'bg-warn-soft text-warn border-transparent',
 };
@@ -191,6 +205,7 @@ export function HeaderButton({
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const luci = useAtomValue(resolvedSkinAtom) === 'openwrt';
   return (
     <button
       type="button"
@@ -200,11 +215,12 @@ export function HeaderButton({
         busy && 'opacity-75',
       )}
       onClick={onClick}
+      data-variant={variant}
       disabled={disabled}
       aria-label={label}
       title={title ?? label}
     >
-      {icon}
+      {luci ? label : icon}
     </button>
   );
 }
@@ -222,6 +238,7 @@ export function HeaderIconButton({
   expanded?: boolean;
   onClick: () => void;
 }) {
+  const luci = useAtomValue(resolvedSkinAtom) === 'openwrt';
   return (
     <button
       type="button"
@@ -236,7 +253,7 @@ export function HeaderIconButton({
       aria-expanded={expanded}
       title={label}
     >
-      {icon}
+      {luci ? label : icon}
     </button>
   );
 }

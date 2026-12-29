@@ -606,6 +606,16 @@ export function applySourceNames(
   });
 }
 
+// Keep short connections distinguishable in the fixed-width Time column.
+export function formatCompactElapsed(ms: number): string {
+  if (!Number.isFinite(ms)) return '—';
+  const elapsed = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(elapsed / 3600);
+  const minutes = String(Math.floor(elapsed / 60) % 60).padStart(2, '0');
+  const seconds = String(elapsed % 60).padStart(2, '0');
+  return hours ? `${hours}:${minutes}:${seconds}` : `${minutes}:${seconds}`;
+}
+
 // formatDistance's output only depends on the elapsed time rounded to whole
 // minutes, but computing it is relatively expensive and it runs per visible
 // row per second — cache by (locale, minutes).

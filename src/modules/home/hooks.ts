@@ -16,6 +16,9 @@ const { useCallback, useEffect, useState } = React;
 export const CHART_WINDOW = 60;
 
 export type ChartTheme = {
+  luci: boolean;
+  mac: boolean;
+  graphite?: { accent: string; divider: string };
   isDark: boolean;
   cardBgColor: string;
   textColor: string;
@@ -35,18 +38,39 @@ function readChartTheme(): ChartTheme {
   const rootStyle = getComputedStyle(root);
   const bodyStyle = getComputedStyle(document.body);
 
+  const luci = root.dataset.skin === 'openwrt';
+  const mac = root.dataset.skin === 'mac';
+  const graphite = root.dataset.skin === 'graphite-lavender';
+  const token = (name: string) => rootStyle.getPropertyValue(name).trim();
   return {
+    luci,
+    mac,
+    graphite: graphite
+      ? { accent: token('--accent-primary'), divider: token('--bd-separator') }
+      : undefined,
     isDark,
     cardBgColor:
       rootStyle.getPropertyValue('--color-bg-card').trim() || (isDark ? '#1e1e1e' : '#ffffff'),
     textColor:
       rootStyle.getPropertyValue('--color-text-secondary').trim() ||
       (isDark ? '#9ca3af' : '#64748b'),
-    gridColor: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(100, 116, 139, 0.16)',
-    crosshairColor: isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(100, 116, 139, 0.48)',
-    labelBgColor: isDark ? '#374151' : '#334155',
+    gridColor: mac
+      ? isDark
+        ? 'rgba(255,255,255,0.16)'
+        : 'rgba(76,92,124,0.25)'
+      : isDark
+        ? 'rgba(148, 163, 184, 0.14)'
+        : 'rgba(100, 116, 139, 0.16)',
+    crosshairColor: graphite
+      ? token('--fg-muted')
+      : isDark
+        ? 'rgba(148, 163, 184, 0.55)'
+        : 'rgba(100, 116, 139, 0.48)',
+    labelBgColor: graphite ? token('--accent-primary') : isDark ? '#374151' : '#334155',
     labelTextColor: '#f8fafc',
-    fontFamily: bodyStyle.fontFamily || 'system-ui, sans-serif',
+    fontFamily: graphite
+      ? token('--app-font-mono')
+      : bodyStyle.fontFamily || 'system-ui, sans-serif',
   };
 }
 

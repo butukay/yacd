@@ -48,7 +48,7 @@ export function ProxyLatency({ number, color, isTesting, onClick }: ProxyLatency
   const label = isTesting ? 'Testing...' : hasNumber ? `${number} ms` : '--';
 
   const className = [
-    'inline-flex items-center justify-end gap-1 shrink-0 px-1 py-0.5 -mx-1 -my-0.5 rounded-md font-mono text-[0.74rem] font-medium bg-transparent transition-[background-color,color] duration-150 select-none outline-none whitespace-nowrap',
+    'yacd-latency inline-flex items-center justify-end gap-1 shrink-0 px-1 py-0.5 -mx-1 -my-0.5 rounded-md font-mono text-[0.74rem] font-medium bg-transparent transition-[background-color,color] duration-150 select-none outline-none whitespace-nowrap',
     hasNumber ? 'text-inherit' : 'text-muted-foreground',
     onClick
       ? 'cursor-pointer hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1'

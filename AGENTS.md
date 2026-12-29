@@ -1,4 +1,4 @@
-# Yacd-meta
+# yacd
 
 Pure frontend SPA dashboard for Clash / mihomo (Clash.Meta). Communicates directly with the backend `external-controller` HTTP/WebSocket API (`https://wiki.metacubex.one/api/`).
 

@@ -26,15 +26,12 @@ jobs:
         with:
           bun-version-file: package.json
 
-      - name: Install dependencies and build
+      - name: Check and package yacd dashboards
         run: |
           bun install --frozen-lockfile
-          bun run build
-
-      - name: Package dashboard.zip for sing-box / mihomo
-        run: |
-          (cd public && zip -r ../dashboard.zip .)
-          mv dashboard.zip public/dashboard.zip
+          bun run typecheck
+          bun run lint
+          bun run package:dashboards
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

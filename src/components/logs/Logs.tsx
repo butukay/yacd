@@ -3,18 +3,25 @@ import { ArrowDown } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { HighlightedText } from '~/components/shared/HighlightedText';
 import { useUpdateConfigsMutation } from '~/modules/config/hooks';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
-import { clearLogsAtom, logsForDisplayAtom } from '~/store/logs';
+import { resolvedSkinAtom } from '~/store/app';
+import { clearLogsAtom, logFilterText, logsForDisplayAtom } from '~/store/logs';
 import { ClashAPIConfig, Log } from '~/types';
 
 import { LogsHeader } from './LogsHeader';
 
 // 一屏最多几十行，但列表整体可以有几百行；memo 之后新日志进来只渲染新增的那一条
-const LogLine = React.memo(function LogLine({ time, payload, type }: Log) {
+const LogLine = React.memo(function LogLine({
+  time,
+  payload,
+  type,
+  query,
+}: Log & { query: string }) {
   return (
-    <div className="flex items-baseline gap-2.5 border-b border-border px-[18px] py-[5px] text-xs hover:bg-accent max-[768px]:flex-wrap max-[768px]:gap-1.5 max-[768px]:px-3 max-[768px]:py-1.5">
+    <div className="yacd-list-row flex items-baseline gap-2.5 border-b border-border px-[18px] py-[5px] text-xs hover:bg-accent max-[768px]:flex-wrap max-[768px]:gap-1.5 max-[768px]:px-3 max-[768px]:py-1.5">
       <span className="w-[148px] shrink-0 font-mono text-[0.7rem] text-muted-foreground opacity-80 max-[768px]:w-auto">
         {time}
       </span>
@@ -25,7 +32,7 @@ const LogLine = React.memo(function LogLine({ time, payload, type }: Log) {
         {LOG_TYPES[type]}
       </span>
       <span className="min-w-0 flex-1 leading-normal break-all text-foreground max-[768px]:basis-full">
-        {payload}
+        {query ? <HighlightedText text={payload} terms={[query]} /> : payload}
       </span>
     </div>
   );
@@ -39,6 +46,9 @@ type Props = {
 
 export default function Logs({ logLevel, apiConfig, logStreamingPaused }: Props) {
   const { t } = useTranslation();
+  const skin = useAtomValue(resolvedSkinAtom);
+  const highlight = skin === 'graphite-lavender' || skin === 'mac';
+  const query = useAtomValue(logFilterText).toLowerCase();
   const logs = useAtomValue(logsForDisplayAtom);
   const { toggleIsRefreshPaused, scrollRef, isAtBottom, scrollToBottom, onScroll } = useLogsPage({
     logLevel,
@@ -66,8 +76,8 @@ export default function Logs({ logLevel, apiConfig, logStreamingPaused }: Props)
         onClear={onClear}
       />
 
-      <div className="mx-8 mt-3 mb-6 flex min-h-0 flex-1 flex-col max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mx-3 max-[768px]:mt-2 max-[768px]:mb-2.5">
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card max-[768px]:rounded-none max-[768px]:border-0 max-[768px]:bg-transparent max-[768px]:shadow-none">
+      <div className="yacd-list-area mx-8 mt-3 mb-6 flex min-h-0 flex-1 flex-col max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mx-3 max-[768px]:mt-2 max-[768px]:mb-2.5">
+        <div className="yacd-list-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card max-[768px]:rounded-none max-[768px]:border-0 max-[768px]:bg-transparent max-[768px]:shadow-none">
           <div
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-border"
             ref={scrollRef}
@@ -85,7 +95,9 @@ export default function Logs({ logLevel, apiConfig, logStreamingPaused }: Props)
                 ) : null}
               </div>
             ) : (
-              visibleLogs.map((log, index) => <LogLine {...log} key={log.id || index} />)
+              visibleLogs.map((log, index) => (
+                <LogLine {...log} query={highlight ? query : ''} key={log.id || index} />
+              ))
             )}
           </div>
 

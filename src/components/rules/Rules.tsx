@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RowComponentProps, List as VirtualList } from 'react-window';
@@ -6,6 +7,7 @@ import { PageHeaderSkeleton } from '~/components/shared/PageHeader';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useRulesPage, useUpdateAllRuleProviderItems } from '~/modules/rules/hooks';
 import { RULE_ROW_HEIGHT, RULE_ROW_HEIGHT_NARROW, type RulesRowProps } from '~/modules/rules/utils';
+import { resolvedSkinAtom } from '~/store/app';
 import { ClashAPIConfig } from '~/types';
 
 import Rule, { RuleListHeader, RuleSkeleton } from './Rule';
@@ -16,11 +18,11 @@ const NO_USAGE: string[] = [];
 
 const pageClass = 'flex flex-col h-full min-h-0';
 const listAreaClass =
-  'flex flex-col flex-1 min-h-0 mt-3 mx-8 mb-6 max-[1024px]:mt-3 max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mt-2 max-[768px]:mx-3 max-[768px]:mb-2.5';
+  'yacd-list-area flex flex-col flex-1 min-h-0 mt-3 mx-8 mb-6 max-[1024px]:mt-3 max-[1024px]:mx-4 max-[1024px]:mb-4 max-[768px]:mt-2 max-[768px]:mx-3 max-[768px]:mb-2.5';
 // Same card shell as Connections table; strips card frame on narrow screens to sit flush on page background.
 const cardClass =
-  'flex flex-col flex-1 min-h-0 rounded-2xl bg-card border border-border shadow-card overflow-hidden max-[768px]:bg-transparent max-[768px]:border-0 max-[768px]:shadow-none max-[768px]:rounded-none';
-const rowClass = 'border-b border-border';
+  'yacd-list-card flex flex-col flex-1 min-h-0 rounded-2xl bg-card border border-border shadow-card overflow-hidden max-[768px]:bg-transparent max-[768px]:border-0 max-[768px]:shadow-none max-[768px]:rounded-none';
+const rowClass = 'yacd-list-row border-b border-border';
 const footerClass =
   'flex items-center gap-3.5 h-9 shrink-0 px-[18px] border-t border-border bg-secondary text-[0.72rem] text-muted-foreground whitespace-nowrap overflow-hidden';
 
@@ -54,10 +56,17 @@ export default function Rules(props: RulesProps) {
 const SKELETON_PAYLOAD_WIDTHS = ['46%', '31%', '58%', '24%', '39%', '52%', '28%', '44%'];
 const SKELETON_ROW_COUNT = 16;
 
+function useRuleRowHeight() {
+  const isNarrow = useMediaQuery('(max-width: 768px)');
+  const skin = useAtomValue(resolvedSkinAtom);
+  if (skin === 'mac') return isNarrow ? 58 : 36;
+  if (skin === 'openwrt') return isNarrow ? 56 : 38;
+  return isNarrow ? RULE_ROW_HEIGHT_NARROW : RULE_ROW_HEIGHT;
+}
+
 function RulesSkeleton() {
   const { t } = useTranslation();
-  const isNarrow = useMediaQuery('(max-width: 768px)');
-  const rowHeight = isNarrow ? RULE_ROW_HEIGHT_NARROW : RULE_ROW_HEIGHT;
+  const rowHeight = useRuleRowHeight();
 
   return (
     <div className={pageClass} aria-busy>
@@ -99,7 +108,6 @@ function RulesContent({ apiConfig }: RulesProps) {
     isRulesTab,
   } = useRulesPage(apiConfig);
   const [updateAllProviders, isUpdatingProviders] = useUpdateAllRuleProviderItems(apiConfig);
-  const isNarrow = useMediaQuery('(max-width: 768px)');
 
   const rowCount = isRulesTab ? rules.length : provider.names.length;
 
@@ -109,7 +117,7 @@ function RulesContent({ apiConfig }: RulesProps) {
     [rules, provider, apiConfig, totalEvals],
   );
 
-  const rowHeight = isNarrow ? RULE_ROW_HEIGHT_NARROW : RULE_ROW_HEIGHT;
+  const rowHeight = useRuleRowHeight();
 
   const rowKey = React.useCallback(
     (index: number, { rules }: RulesRowProps) => rules[index].id,
@@ -146,7 +154,7 @@ function RulesContent({ apiConfig }: RulesProps) {
     body = (
       <div className="flex-1 min-h-0 overflow-y-auto">
         {/* Dividers drawn via outer box-shadow so empty trailing cells stay unpainted and rightmost borders clip to the card */}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] [&>*]:shadow-[1px_0_0_var(--color-card-border),0_1px_0_var(--color-card-border)]">
+        <div className="yacd-rule-providers grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] [&>*]:shadow-[1px_0_0_var(--color-card-border),0_1px_0_var(--color-card-border)]">
           {provider.names.map((name) => (
             <RuleProviderItem
               key={name}
