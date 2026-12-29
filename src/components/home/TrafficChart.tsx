@@ -28,6 +28,7 @@ import {
   formatClockTime,
   formatTrafficRate,
   logScaleToBytes,
+  smoothTrafficPeak,
   toReadableAxisColor,
   TRAFFIC_MIN_MAX_LOG,
   withAlpha,
@@ -55,8 +56,9 @@ type Props = {
 };
 
 const COMPACT_MARGIN = 60;
-const AXIS_MIN_WIDTH = 64;
-export const MAC_AXIS_WIDTH = 74;
+// Reserve room for fractional rates so switching units cannot shift the plot.
+export const LINEAR_AXIS_WIDTH = 80;
+const LOG_AXIS_WIDTH = 64;
 
 function readNumericValue(
   seriesData: MouseEventParams<Time>['seriesData'],
@@ -97,7 +99,7 @@ const trafficPriceFormat = {
 };
 
 // Keep tick labels out of the label band above each independent linear plot.
-function trafficScale(linear: boolean, split: boolean) {
+function trafficScale(linear: boolean, split: boolean, windowPeak: () => number) {
   if (!linear) return { priceFormat: trafficPriceFormat, autoscaleInfoProvider };
 
   let maximum = 1000;
@@ -111,7 +113,9 @@ function trafficScale(linear: boolean, split: boolean) {
   return {
     priceFormat,
     autoscaleInfoProvider(original: Parameters<typeof autoscaleInfoProvider>[0]) {
-      maximum = Math.max(1000, original()?.priceRange?.maxValue ?? 0);
+      // While browsing older history the chart may still hold bars that
+      // have already fallen out of the stream's rolling buffer.
+      maximum = Math.max(windowPeak(), original()?.priceRange?.maxValue ?? 0);
       return { priceRange: { minValue: 0, maxValue: maximum } };
     },
   };
@@ -169,7 +173,7 @@ export default function TrafficChart({
     // enough vertical headroom for its own label and live readout.
     const split = !!initialTheme.graphite;
     const linear = split || initialTheme.luci || initialTheme.mac;
-    const axisWidth = initialTheme.mac ? MAC_AXIS_WIDTH : AXIS_MIN_WIDTH;
+    const axisWidth = linear ? LINEAR_AXIS_WIDTH : LOG_AXIS_WIDTH;
     const toCoordinate = linear ? (value: number) => value : bytesToLogScale;
     const fromCoordinate = linear ? (value: number) => value : logScaleToBytes;
     const chart = createChart(container, {
@@ -260,6 +264,21 @@ export default function TrafficChart({
       },
     });
 
+    const scaleFor = (direction: 'down' | 'up') =>
+      trafficScale(linear, split, () => {
+        const scale = chart.timeScale();
+        const range = scale.getVisibleLogicalRange();
+        if (!range) return 1000;
+        // The last sample is at the bar center, half a bar from the right edge.
+        const rightEdge = stream.samples.length - 0.5 + scale.scrollPosition();
+        return smoothTrafficPeak(
+          stream.samples,
+          rightEdge,
+          range.to - range.from + 1,
+          split ? direction : undefined,
+        );
+      });
+
     const downSeries = addCurvedAreaSeries(chart, {
       priceScaleId: 'left',
       ...initialStyle.down,
@@ -269,7 +288,7 @@ export default function TrafficChart({
       crosshairMarkerRadius: 4,
       crosshairMarkerBorderWidth: 2,
       crosshairMarkerBorderColor: initialTheme.cardBgColor,
-      ...trafficScale(linear, split),
+      ...scaleFor('down'),
     });
 
     const upSeries = addCurvedAreaSeries(
@@ -283,7 +302,7 @@ export default function TrafficChart({
         crosshairMarkerRadius: 4,
         crosshairMarkerBorderWidth: 2,
         crosshairMarkerBorderColor: initialTheme.cardBgColor,
-        ...trafficScale(linear, split),
+        ...scaleFor('up'),
       },
       split ? 1 : 0,
     );

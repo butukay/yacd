@@ -84,10 +84,8 @@ export function createSmoothScroller(
     updatingProgrammatically = false;
   };
 
-  const computeTargetOffset = () => {
-    const raw = playhead - RENDER_LAG_BARS - baseIndex;
-    return Math.min(MAX_FOLLOW_OFFSET, Math.max(-SMOOTH_OVERSCAN, raw));
-  };
+  const computeTargetOffset = () =>
+    Math.min(MAX_FOLLOW_OFFSET, playhead - RENDER_LAG_BARS - baseIndex);
 
   const frame = (now: number) => {
     rafId = requestAnimationFrame(frame);
@@ -98,10 +96,12 @@ export function createSmoothScroller(
     // Track baseIndex + 0.5 (the midpoint of a 1Hz step) by gently varying speed rather than
     // stepping playhead on arrival, so new samples never cause a horizontal jump.
     const error = baseIndex + 0.5 - playhead;
-    if (Math.abs(error) > 3) {
+    // Catch up after a short network stall. Only seek when the backlog is
+    // too large to play through, e.g. after resuming a suspended tab.
+    if (Math.abs(error) > SMOOTH_OVERSCAN) {
       playhead = baseIndex;
     } else {
-      const speed = Math.min(1.15, Math.max(0.85, 1 + error * 0.25));
+      const speed = Math.min(1.35, Math.max(0.85, 1 + error * 0.25));
       playhead += dt * speed;
     }
     playhead = Math.min(playhead, baseIndex + RENDER_LAG_BARS + MAX_FOLLOW_OFFSET);
@@ -168,6 +168,14 @@ export function createSmoothScroller(
 
   return {
     sync(nextBaseIndex) {
+      if (baseIndex >= 0) {
+        // Trimming history renumbers the same samples. Keep the fractional
+        // position and the user's zoom instead of restarting the live window.
+        playhead += nextBaseIndex - baseIndex;
+        baseIndex = nextBaseIndex;
+        applyRightOffset(computeTargetOffset());
+        return;
+      }
       baseIndex = nextBaseIndex;
       playhead = nextBaseIndex;
       lastFrameMs = performance.now();
@@ -179,6 +187,10 @@ export function createSmoothScroller(
 
     onBarAppended(nextBaseIndex) {
       baseIndex = nextBaseIndex;
+      // series.update() moves the base immediately, but scrollToPosition()
+      // is queued for the next paint. Supersede any offset queued against
+      // the previous base before the chart can draw a one-bar jump.
+      if (following && !pointerDown) applyRightOffset(computeTargetOffset());
     },
 
     resetToLive() {
@@ -192,7 +204,7 @@ export function createSmoothScroller(
     },
 
     isFollowing() {
-      return following;
+      return following && !pointerDown;
     },
 
     destroy() {

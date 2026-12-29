@@ -1,6 +1,7 @@
 import type { AreaData, UTCTimestamp, WhitespaceData } from 'lightweight-charts';
 
 import type { MemorySample } from '~/api/memory';
+import type { TrafficSample } from '~/api/traffic';
 import prettyBytes from '~/misc/pretty-bytes';
 
 /**
@@ -27,6 +28,39 @@ export function formatClockTime(unixSeconds: number) {
 
 export function formatTrafficRate(value: number) {
   return `${prettyBytes(Math.max(0, Math.round(value || 0)))}/s`;
+}
+
+/**
+ * Interpolate the vertical scale between windows one sample apart. Both
+ * windows include the line segments crossing the viewport edges, so a peak
+ * is fully in scale before it enters and stays there until it has left.
+ */
+export function smoothTrafficPeak(
+  samples: readonly TrafficSample[],
+  rightEdge: number,
+  span: number,
+  direction?: 'down' | 'up',
+) {
+  const bar = Math.floor(rightEdge);
+  const first = bar - Math.ceil(span - 1e-6);
+  const last = bar + 1;
+  const rate = (i: number) => {
+    const sample = samples[i];
+    if (!sample) return 0;
+    return direction ? sample[direction] : Math.max(sample.down, sample.up);
+  };
+  let peak = 1000;
+  for (let i = Math.max(0, first); i <= last && i < samples.length; i++) {
+    peak = Math.max(peak, rate(i));
+  }
+  const before = Math.max(peak, rate(first - 1));
+  const after = Math.max(peak, rate(last + 1));
+  if (before === after) return before;
+
+  // Interpolate pixels per byte so existing points move smoothly even for huge spikes.
+  const fraction = rightEdge - bar;
+  const t = fraction * fraction * (3 - 2 * fraction);
+  return 1 / ((1 - t) / before + t / after);
 }
 
 export function bytesToLogScale(bytesPerSec: number) {

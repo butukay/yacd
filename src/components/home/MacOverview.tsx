@@ -19,7 +19,7 @@ import type { ClashAPIConfig } from '~/types';
 
 import MemoryChart, { type MemoryHoverSample } from './MemoryChart';
 import TrafficChart, {
-  MAC_AXIS_WIDTH,
+  LINEAR_AXIS_WIDTH,
   type TrafficChartHandle,
   type TrafficHoverSample,
 } from './TrafficChart';
@@ -60,7 +60,7 @@ function TimeLabels({ bounds: [from, to] }: { bounds: [number, number] }) {
     <div
       className="mac-time-labels"
       data-intervals={intervals}
-      style={{ left: MAC_AXIS_WIDTH }}
+      style={{ left: LINEAR_AXIS_WIDTH }}
       aria-hidden
     >
       {Array.from({ length: intervals + 1 }, (_, index) => (

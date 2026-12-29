@@ -104,7 +104,11 @@ function computeWidths(
       download: 62,
       upload: 62,
     };
-    columns = columns.map((column) => ({ ...column, width: sizes[column.id] ?? column.width }));
+    columns = columns.map((column) => ({
+      ...column,
+      width: sizes[column.id] ?? column.width,
+      max: column.kind === 'host' ? undefined : column.max,
+    }));
   }
   if (skin === 'graphite-lavender') {
     // Leave all spare width to the destination. Traffic and source data keep stable axes.

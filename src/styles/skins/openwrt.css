@@ -3,7 +3,7 @@
 :root[data-skin='openwrt'] {
   --skin-font-sans: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
   --skin-font-mono: Monaco, 'Andale Mono', 'Courier New', ui-monospace, monospace;
-  --luci-width: 1180px;
+  --luci-gutter: 16px;
   --border-radius: 3px;
   --radius-md: 3px;
   --radius-lg: 3px;
@@ -100,16 +100,14 @@
   }
   .luci-bar {
     display: flex;
-    margin-inline: auto;
-    max-width: var(--luci-width);
+    padding-inline: var(--luci-gutter);
     align-items: stretch;
   }
   .luci-brand {
     white-space: nowrap;
     color: white;
     font: 200 20px/20px var(--app-font-sans);
-    padding: 8px 20px 12px;
-    margin-left: -15px;
+    padding: 8px 20px 12px 0;
     &:hover {
       background: rgb(255 255 255 / 5%);
     }
@@ -138,7 +136,6 @@
     display: flex;
     align-items: center;
     margin-left: auto;
-    margin-right: 5px;
     gap: 6px;
     > .group {
       width: 30px;
@@ -224,14 +221,12 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 15px 5px 0;
+    padding: 15px var(--luci-gutter) 0;
     overflow: auto;
   }
   .luci-content {
     width: 100%;
-    max-width: var(--luci-width);
     flex: 1 0 auto;
-    margin: 0 auto;
     h1,
     h2,
     h3 {
@@ -264,7 +259,7 @@
     gap: 2px 12px;
     margin-top: 18px;
     border-top: 1px solid var(--bd-separator);
-    padding: 17px max(5px, calc(50% - 470px)) calc(12px + env(safe-area-inset-bottom));
+    padding: 17px 0 calc(12px + env(safe-area-inset-bottom));
     font-size: 12px;
     color: var(--fg-muted);
     a {
@@ -480,17 +475,14 @@
     }
   }
   @media (max-width: 1200px) {
+    --luci-gutter: 5px;
     .luci-brand {
-      margin-left: 0;
-      padding-inline: 10px;
+      padding-inline: 5px 10px;
     }
   }
   @media (max-width: 854px) {
     .luci-brand {
       display: none;
-    }
-    .luci-bar {
-      padding: 0 5px;
     }
     .luci-tools {
       gap: 4px;
