@@ -156,6 +156,8 @@ export const data = {
   close_all: '全部關閉',
   close_filtered: '關閉篩選結果',
   filter: '篩選',
+  resize_column: '調整「{{column}}」欄寬',
+  resize_column_hint: '拖曳調整欄寬，按兩下還原預設寬度。',
   filter_column: '篩選{{column}}',
   filter_no_values: '沒有符合的值',
   conn_settings: '連線設定',

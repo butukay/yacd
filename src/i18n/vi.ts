@@ -140,6 +140,8 @@ export const data = {
   c_ul_speed: 'Tốc độ Tải lên',
   c_chains: 'Chuỗi',
   filter: 'Lọc',
+  resize_column: 'Đổi độ rộng cột {{column}}',
+  resize_column_hint: 'Kéo để đổi độ rộng. Nhấp đúp để đặt lại.',
   filter_column: 'Lọc {{column}}',
   filter_no_values: 'Không có giá trị phù hợp',
   c_rule: 'Quy tắc',

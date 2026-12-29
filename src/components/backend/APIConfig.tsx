@@ -4,7 +4,6 @@ import { CircleAlert, CircleCheckBig, Eye, EyeOff } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import AppLogo from '~/components/shared/AppLogo';
 import Button from '~/components/shared/Button';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import Select from '~/components/shared/Select';
@@ -96,7 +95,6 @@ export default function APIConfig({
       onKeyDown={handleContentOnKeyDown}
     >
       <header className="flex flex-col items-center text-center gap-2">
-        {!luci && !mac && <AppLogo size={80} />}
         <h1 className="mt-1 mb-0 text-xl font-semibold text-foreground-strong">
           {editing ? t('backend_form_title_edit') : t('backend_form_title')}
         </h1>

@@ -39,7 +39,6 @@ export default defineConfig({
       strategies: 'injectManifest',
       injectRegister: false,
       base: './',
-      includeAssets: ['yacd.svg', 'yacd.ico', 'yacd.png', 'apple-touch-icon-precomposed.png'],
       manifest: {
         id: './',
         name: 'yacd - Yet Another Clash Dashboard',
@@ -50,26 +49,6 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#eef2f6',
         theme_color: '#eef2f6',
-        icons: [
-          {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: 'yacd.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: 'pwa-maskable-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
       },
     }),
   ],

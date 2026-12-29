@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
-import AppLogo from '~/components/shared/AppLogo';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 
 import type { NavIconId, SkinShellProps } from './types';
@@ -110,10 +109,7 @@ export function GraphiteLavenderShell({
     <div className="gl-shell" onKeyDown={moveFocus}>
       <aside className="gl-rail">
         <header className="gl-identity">
-          <strong className="flex items-center gap-2">
-            <AppLogo size={22} />
-            {t('app_name')}
-          </strong>
+          <strong>{t('app_name')}</strong>
           <ThemeSwitcher />
         </header>
         <nav className="gl-nav">

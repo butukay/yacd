@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
-import AppLogo from '~/components/shared/AppLogo';
 import { MacToolbarTarget } from '~/components/shared/MacToolbarTarget';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
@@ -173,7 +172,6 @@ export function MacShell({
         aria-label={t('dashboard')}
       >
         <div className="mac-identity">
-          <AppLogo size={27} />
           {t('app_name')}
           <button
             type="button"

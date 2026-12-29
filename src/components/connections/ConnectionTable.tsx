@@ -2,7 +2,7 @@ import { useAtomValue } from 'jotai';
 import { ArrowDown, ArrowUp, ChevronDown, SlidersVertical, X } from 'lucide-react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { RowComponentProps, List as VirtualList } from 'react-window';
+import { RowComponentProps, useListRef, List as VirtualList } from 'react-window';
 
 import { HighlightedText } from '~/components/shared/HighlightedText';
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
@@ -25,6 +25,7 @@ import { resolvedSkinAtom } from '~/store/app';
 import { FormattedConn } from '~/store/connections';
 
 import { ColumnFilterButton, MobileColumnFilter } from './ColumnFilter';
+import { clampColumnWidth, ColumnPreview, ColumnResizeHandle } from './ColumnResizeHandle';
 import ConnectionCard from './ConnectionCard';
 import ConnectionDetailModal from './ConnectionDetailModal';
 
@@ -40,13 +41,36 @@ const GRAPHITE_COMPACT_WIDTH = 1118;
 const MAC_COMPACT_WIDTH = 1058;
 const MAC_LIST_WIDTH = 808;
 
+// Graphite displays the destination port beside Host. Both follow Host in the column picker.
+const PORT_COLUMN: ConnectionColumn = {
+  id: 'destinationPort',
+  labelKey: 'port',
+  kind: 'text',
+  width: 40,
+  align: 'right',
+  sortable: false,
+};
+
+// Inherited tracks keep virtualized rows in sync without rerendering their cells on every move.
+const gridStyle: React.CSSProperties = {
+  gridTemplateColumns: 'var(--connection-tracks)',
+  columnGap: 'var(--connection-gap)',
+  paddingInline: ROW_PADDING_X,
+};
+
 /**
  * 按 grow 把剩余宽度分给流式列，返回每列实际像素宽和整行宽度。
  *
  * 分配受 max 约束：吃满上限的列退出分配、把余量让给还有余地的列，循环到分完为止。
  * 全部吃满后剩下的空间就留白，不再无限撑宽那几列。
  */
-function computeWidths(columns: ConnectionColumn[], containerWidth: number, skin: ResolvedSkin) {
+function computeWidths(
+  columns: ConnectionColumn[],
+  containerWidth: number,
+  skin: ResolvedSkin,
+  saved: Record<string, number>,
+  preview: ColumnPreview | null,
+) {
   const compactMac = skin === 'mac' && containerWidth < MAC_COMPACT_WIDTH;
   const columnGap = compactMac ? 5 : COLUMN_GAP;
   if (skin === 'mac') {
@@ -89,7 +113,7 @@ function computeWidths(columns: ConnectionColumn[], containerWidth: number, skin
       start: 60,
       type: compact ? 70 : 74,
       source: compact ? 90 : 116,
-      host: compact ? 138 : 184,
+      host: (compact ? 138 : 184) - PORT_COLUMN.width - columnGap,
       rule: compact ? 76 : 84,
       chains: compact ? 122 : 144,
       downloadSpeedCurr: compact ? 76 : 82,
@@ -133,6 +157,20 @@ function computeWidths(columns: ConnectionColumn[], containerWidth: number, skin
     for (const i of saturated) pool.delete(i);
   }
 
+  // Absorb a manual change only to its right. Growing a later column must never
+  // shrink Host to its left and leave the dragged divider stuck under the pointer.
+  let shift = 0;
+  columns.forEach((column, i) => {
+    const auto = widths[i];
+    const fixed = preview?.id === column.id ? preview.width : saved?.[column.id];
+    if (column.kind !== 'ctrl' && Number.isFinite(fixed)) {
+      widths[i] = clampColumnWidth(column, fixed);
+    } else if (shift && (column.grow || column.max)) {
+      widths[i] = Math.max(column.width, Math.min(column.max ?? Infinity, auto - shift));
+    }
+    shift += widths[i] - auto;
+  });
+
   const columnsTotal = widths.reduce((sum, w) => sum + w, 0);
   // 列没占满时行仍然铺满容器，这样 hover 背景和分隔线不会只画一半
   const tableWidth = Math.max(columnsTotal + chrome, containerWidth - SCROLLBAR_SIZE);
@@ -146,20 +184,29 @@ const chainBtnActiveClass = 'bg-accent-soft border-primary text-accent-soft-fore
 
 const numClass = 'text-[0.75rem] text-muted-foreground tabular-nums truncate';
 
-function CompactHost({ conn, query }: { conn: FormattedConn; query: string }) {
+function CompactHost({
+  conn,
+  query,
+  separatePort,
+}: {
+  conn: FormattedConn;
+  query: string;
+  separatePort: boolean;
+}) {
   const port = String(conn.destinationPort ?? '');
   const host =
     port && conn.host.endsWith(`:${port}`) ? conn.host.slice(0, -port.length - 1) : conn.host;
   return (
     <span className="yacd-host" title={conn.host}>
       <span>{query ? <HighlightedText text={host} terms={[query]} /> : host}</span>
-      {port && <span>{port}</span>}
+      {!separatePort && port && <span>{port}</span>}
     </span>
   );
 }
 
 function Cell({
   compactQuery,
+  separatePort,
   column,
   conn,
   isClosed,
@@ -172,6 +219,7 @@ function Cell({
   formatSwitchGroupTip,
 }: {
   compactQuery?: string;
+  separatePort: boolean;
   column: ConnectionColumn;
   conn: FormattedConn;
   isClosed: boolean;
@@ -197,7 +245,8 @@ function Cell({
       );
 
     case 'host': {
-      if (compactQuery !== undefined) return <CompactHost conn={conn} query={compactQuery} />;
+      if (compactQuery !== undefined)
+        return <CompactHost conn={conn} query={compactQuery} separatePort={separatePort} />;
       const busy = !isClosed && (conn.downloadSpeedCurr ?? 0) + (conn.uploadSpeedCurr ?? 0) > 0;
       const { head, tail } = splitHostTail(conn.host);
       return (
@@ -394,7 +443,7 @@ function Cell({
           return (
             <span
               className={cn(
-                'text-[0.76rem] font-medium tabular-nums whitespace-nowrap',
+                'text-[0.76rem] font-medium tabular-nums truncate',
                 dim && 'text-muted-foreground opacity-55',
                 !dim && column.id === 'downloadSpeedCurr' && 'text-success',
                 !dim && column.id === 'uploadSpeedCurr' && 'text-primary',
@@ -423,9 +472,7 @@ type RowProps = {
   compactQuery?: string;
   rows: FormattedConn[];
   columns: ConnectionColumn[];
-  columnGap: number;
-  tableWidth: number;
-  gridTemplate: string;
+  separatePort: boolean;
   isClosed: boolean;
   fullChain: boolean;
   locale: ReturnType<typeof getDateFnsLocale>;
@@ -443,9 +490,7 @@ function DesktopRow({
   style,
   rows,
   columns,
-  columnGap,
-  tableWidth,
-  gridTemplate,
+  separatePort,
   isClosed,
   fullChain,
   locale,
@@ -460,17 +505,12 @@ function DesktopRow({
 
   return (
     <div
-      style={{ ...style, width: tableWidth }}
+      style={{ ...style, width: 'var(--connection-width)' }}
       className="yacd-list-row border-b border-separator"
     >
       <div
         className="grid items-center h-full cursor-pointer select-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
-        style={{
-          gridTemplateColumns: gridTemplate,
-          columnGap,
-          paddingLeft: ROW_PADDING_X,
-          paddingRight: ROW_PADDING_X,
-        }}
+        style={gridStyle}
         onClick={() => onOpenDetails(conn)}
         role="button"
         tabIndex={0}
@@ -493,6 +533,7 @@ function DesktopRow({
           >
             <Cell
               compactQuery={compactQuery}
+              separatePort={separatePort}
               column={column}
               conn={conn}
               isClosed={isClosed}
@@ -541,6 +582,8 @@ type Props = {
   data: FormattedConn[];
   totalCount: number;
   columns: ConnectionColumn[];
+  columnWidths: Record<string, number>;
+  setColumnWidth: (id: string, width?: number) => void;
   sort: SortState;
   setSort: (key: string) => void;
   isClosed: boolean;
@@ -561,7 +604,9 @@ export default function ConnectionTable({
   isLoading,
   data,
   totalCount,
-  columns,
+  columns: visibleColumns,
+  columnWidths,
+  setColumnWidth,
   sort,
   setSort,
   isClosed,
@@ -589,14 +634,29 @@ export default function ConnectionTable({
   const isMobile =
     useMediaQuery('(max-width: 768px)') || (skin === 'mac' && containerWidth < MAC_LIST_WIDTH);
   const headRef = React.useRef<HTMLDivElement>(null);
+  const listRef = useListRef(null);
 
   const locale = getDateFnsLocale(i18n.language);
 
-  const { widths, tableWidth, columnGap } = React.useMemo(
-    () => computeWidths(columns, containerWidth, skin),
-    [columns, containerWidth, skin],
+  const columns = React.useMemo(
+    () =>
+      graphite
+        ? visibleColumns.flatMap((column) =>
+            column.kind === 'host' ? [column, PORT_COLUMN] : [column],
+          )
+        : visibleColumns,
+    [graphite, visibleColumns],
   );
-  const gridTemplate = React.useMemo(() => widths.map((w) => `${w}px`).join(' '), [widths]);
+  const [preview, setPreview] = React.useState<ColumnPreview | null>(null);
+  const { widths, tableWidth, columnGap } = React.useMemo(
+    () => computeWidths(columns, containerWidth, skin, columnWidths, preview),
+    [columns, containerWidth, skin, columnWidths, preview],
+  );
+  const layout = {
+    '--connection-width': `${tableWidth}px`,
+    '--connection-tracks': widths.map((width) => `${width}px`).join(' '),
+    '--connection-gap': `${columnGap}px`,
+  } as React.CSSProperties;
 
   const handleClose = React.useCallback(
     (id: string, e: React.MouseEvent) => {
@@ -640,9 +700,7 @@ export default function ConnectionTable({
       compactQuery,
       rows: data,
       columns,
-      columnGap,
-      tableWidth,
-      gridTemplate,
+      separatePort: graphite,
       isClosed,
       fullChain,
       locale,
@@ -657,9 +715,7 @@ export default function ConnectionTable({
       compactQuery,
       data,
       columns,
-      columnGap,
-      tableWidth,
-      gridTemplate,
+      graphite,
       isClosed,
       fullChain,
       locale,
@@ -680,10 +736,6 @@ export default function ConnectionTable({
 
   const rowKey = React.useCallback((index: number, props: RowProps) => props.rows[index].id, []);
 
-  const syncHeadScroll = React.useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    if (headRef.current) headRef.current.scrollLeft = e.currentTarget.scrollLeft;
-  }, []);
-
   const sortableColumns = React.useMemo(
     () => columns.filter((c) => c.sortable !== false),
     [columns],
@@ -691,6 +743,24 @@ export default function ConnectionTable({
   const sortLabel = sortableColumns.find((c) => c.id === sort.key)?.labelKey;
 
   const empty = data.length === 0;
+
+  // The list remounts after an empty result. Tab can also scroll the header independently.
+  const syncScroll = React.useCallback(
+    (event?: React.UIEvent<HTMLDivElement>) => {
+      const head = headRef.current;
+      const list = listRef.current?.element;
+      if (!head || !list) return;
+      if (!event)
+        head.style.setProperty('--scrollbar-gutter', `${list.offsetWidth - list.clientWidth}px`);
+      if (event?.currentTarget !== list && list.scrollLeft !== head.scrollLeft) {
+        list.scrollLeft = head.scrollLeft;
+      }
+      if (head.scrollLeft !== list.scrollLeft) head.scrollLeft = list.scrollLeft;
+    },
+    [listRef],
+  );
+  React.useLayoutEffect(() => syncScroll(), [syncScroll, empty, isLoading, isMobile]);
+  const onListResize = React.useCallback(() => syncScroll(), [syncScroll]);
 
   return (
     <div
@@ -701,7 +771,11 @@ export default function ConnectionTable({
       }
       className="yacd-list-card flex flex-col flex-1 min-h-0 relative rounded-2xl bg-card border border-border shadow-card overflow-hidden max-[768px]:bg-transparent max-[768px]:border-0 max-[768px]:shadow-none max-[768px]:rounded-none"
     >
-      <div className="flex-1 min-h-0 min-w-0 flex flex-col" ref={containerRef}>
+      <div
+        className="flex-1 min-h-0 min-w-0 flex flex-col"
+        ref={containerRef}
+        style={isMobile ? undefined : layout}
+      >
         {isMobile ? (
           <div className="yacd-connection-sort flex items-center gap-2 h-[42px] shrink-0">
             <div className="relative flex items-center gap-2 flex-1 min-w-0 h-[34px] px-2.5 rounded-[10px] bg-card border border-border text-foreground text-[0.82rem]">
@@ -739,28 +813,28 @@ export default function ConnectionTable({
           </div>
         ) : (
           <div
-            className="overflow-hidden shrink-0 bg-secondary border-b border-border"
+            className="overflow-x-auto [scrollbar-width:none] shrink-0 bg-secondary border-b border-border"
             ref={headRef}
+            onScroll={syncScroll}
           >
             <div
               className="grid items-center h-[42px]"
               style={{
+                ...gridStyle,
                 width: tableWidth,
-                gridTemplateColumns: gridTemplate,
-                columnGap,
-                paddingLeft: ROW_PADDING_X,
-                paddingRight: ROW_PADDING_X,
+                marginRight: 'var(--scrollbar-gutter, 0px)',
               }}
               role="row"
             >
-              {columns.map((column) => {
+              {columns.map((column, index) => {
                 const sortable = column.sortable !== false;
                 const active = sortable && sort.key === column.id;
                 return (
                   <div
                     key={column.id}
+                    data-header-column={column.id}
                     className={cn(
-                      'flex items-center gap-[3px] min-w-0 text-[0.72rem] font-semibold tracking-[0.02em] text-muted-foreground whitespace-nowrap select-none',
+                      'relative self-stretch flex items-center gap-[3px] min-w-0 text-[0.72rem] font-semibold tracking-[0.02em] text-muted-foreground whitespace-nowrap select-none',
                       column.align === 'right' && 'justify-end',
                       active && 'text-primary',
                     )}
@@ -798,9 +872,6 @@ export default function ConnectionTable({
                         </span>
                       ) : null}
                     </span>
-                    {graphite && column.kind === 'host' && (
-                      <span className="gl-port-label">{t('port')}</span>
-                    )}
                     {column.filterValues ? (
                       <ColumnFilterButton
                         column={column}
@@ -814,6 +885,15 @@ export default function ConnectionTable({
                         onChange={(values) => setColumnFilter(column.id, values)}
                       />
                     ) : null}
+                    {column.kind !== 'ctrl' && (
+                      <ColumnResizeHandle
+                        column={column}
+                        width={widths[index]}
+                        gap={columnGap}
+                        onPreview={setPreview}
+                        onChange={setColumnWidth}
+                      />
+                    )}
                   </div>
                 );
               })}
@@ -833,15 +913,7 @@ export default function ConnectionTable({
                     className="yacd-list-row border-b border-separator"
                     style={{ width: tableWidth }}
                   >
-                    <div
-                      className="grid items-center h-[44px]"
-                      style={{
-                        gridTemplateColumns: gridTemplate,
-                        columnGap,
-                        paddingLeft: ROW_PADDING_X,
-                        paddingRight: ROW_PADDING_X,
-                      }}
-                    >
+                    <div className="grid items-center h-[44px]" style={gridStyle}>
                       {columns.map((column, j) => (
                         <div
                           key={column.id}
@@ -868,9 +940,11 @@ export default function ConnectionTable({
             </div>
           ) : (
             <VirtualList
+              listRef={listRef}
               className={isMobile ? 'overflow-x-hidden' : 'overflow-x-auto'}
               style={{ height: '100%', width: '100%' }}
-              onScroll={isMobile ? undefined : syncHeadScroll}
+              onScroll={isMobile ? undefined : syncScroll}
+              onResize={isMobile ? undefined : onListResize}
               rowCount={data.length}
               rowHeight={rowHeight}
               rowComponent={isMobile ? MobileRow : DesktopRow}

@@ -1,8 +1,10 @@
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
+import { atomWithStorage, RESET } from 'jotai/utils';
 import * as React from 'react';
 
 import { ConnectionItem } from '~/api/connections';
 import * as connAPI from '~/api/connections';
+import { resolvedSkinAtom } from '~/store/app';
 import {
   closedConnectionsState,
   connectionsState,
@@ -145,6 +147,26 @@ export function useConnectionsStream(apiConfig: ClashAPIConfig) {
 /** 已启用列（有序）的读写，写入时同步存到 localStorage */
 export function useConnectionColumns() {
   const [columns, setColumnsState] = useState<string[]>(() => getInitialColumns());
+  const skin = useAtomValue(resolvedSkinAtom);
+  const widthsAtom = useMemo(
+    () =>
+      atomWithStorage<Record<string, number>>(`connColumnWidths:${skin}`, {}, undefined, {
+        getOnInit: true,
+      }),
+    [skin],
+  );
+  const [columnWidths, setWidths] = useAtom(widthsAtom);
+  const setColumnWidth = useCallback(
+    (id: string, width?: number) => {
+      setWidths((previous) => {
+        const next = { ...previous };
+        if (width === undefined) delete next[id];
+        else next[id] = width;
+        return Object.keys(next).length ? next : RESET;
+      });
+    },
+    [setWidths],
+  );
 
   const setColumns = useCallback((next: string[]) => {
     setColumnsState(next);
@@ -161,7 +183,10 @@ export function useConnectionColumns() {
     [columns, setColumns],
   );
 
-  const resetColumns = useCallback(() => setColumns([...CONNECTION_COLUMNS_DEFAULT]), [setColumns]);
+  const resetColumns = useCallback(() => {
+    setColumns([...CONNECTION_COLUMNS_DEFAULT]);
+    setWidths(RESET);
+  }, [setColumns, setWidths]);
 
   const visibleColumns = useMemo(
     () => columns.map((id) => CONNECTION_COLUMN_MAP[id]).filter(Boolean),
@@ -171,6 +196,8 @@ export function useConnectionColumns() {
   return {
     columns,
     visibleColumns,
+    columnWidths,
+    setColumnWidth,
     addColumn,
     removeColumn,
     setColumns,

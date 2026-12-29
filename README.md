@@ -1,4 +1,4 @@
-# <img src="assets/yacd.svg" width="36" alt=""> yacd
+# yacd
 
 A dashboard for sing-box, Clash and mihomo with four switchable interfaces. Based on [MetaCubeX/yacd-meta](https://github.com/MetaCubeX/yacd-meta).
 
@@ -19,6 +19,10 @@ Each package includes all four interfaces, light and dark modes, and live traffi
 Change the interface in **Config → Interface Style**. Automatic mode follows the browser platform and recognizes LuCI when embedded. Use the OpenWrt package if you want the router interface on every client, including browsers that access the router by IP address.
 
 The OpenWrt package connects to the API on the same origin as the dashboard. For example, opening `http://router.lan/ui/` uses `http://router.lan` for HTTP and `ws://router.lan` for WebSockets. A reverse proxy must also forward API paths and WebSocket upgrades. Saved controllers and explicit URL options take precedence. Switching to the LuCI skin in another package only changes the appearance.
+
+## Resize connection columns
+
+In the **Connections** table, drag the right edge of a column header to resize it. Double-click the divider to restore its automatic width. Your browser remembers widths separately for each interface. **Connection settings → Custom columns → Reset columns** restores the default column list and order, and resets widths for the current interface.
 
 ## Use with sing-box
 
@@ -62,5 +66,3 @@ bun run build
 ```
 
 Run `bun run package:dashboards` with `zip` and `unzip` installed to generate the site and all five archives in `public/`. Pushes to `master` publish them to GitHub Pages.
-
-The icon source is [assets/yacd.svg](assets/yacd.svg). Run `bash scripts/icons.sh` with librsvg and ImageMagick to regenerate the PNG and ICO sizes.

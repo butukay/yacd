@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import AppLogo from '~/components/shared/AppLogo';
 import SvgGithub from '~/components/shared/SvgGithub';
 import { REPO_SLUG, REPO_URL } from '~/misc/constants';
 
@@ -24,10 +23,7 @@ function openBackendSettings(e: React.MouseEvent) {
 function ErrorBoundaryFallback({ message, detail }: Props) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 overflow-hidden bg-background p-5 text-center text-foreground">
-      <div className="flex items-center justify-center p-10">
-        <AppLogo size={108} />
-      </div>
+    <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 overflow-auto bg-background p-5 text-center text-foreground">
       {message ? <h1>{message}</h1> : null}
       {detail ? <p>{detail}</p> : null}
       <p>

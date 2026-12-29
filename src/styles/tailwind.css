@@ -178,12 +178,29 @@
   }
 }
 
-@keyframes yacd-dash {
-  from {
-    stroke-dashoffset: 890;
+.yacd-column-resize {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  translate: 50% 0;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+
+  &::before {
+    content: '';
+    width: 1px;
+    height: 42%;
+    background: var(--bd-card);
   }
-  to {
-    stroke-dashoffset: 0;
+
+  &:is(:hover, :focus-visible, :active)::before {
+    width: 2px;
+    height: 74%;
+    background: var(--accent-primary);
   }
 }
 

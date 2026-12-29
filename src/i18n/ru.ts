@@ -163,6 +163,8 @@ export const data = {
   c_ul_speed: 'Скорость отд.',
   c_chains: 'Цепочки',
   filter: 'Фильтр',
+  resize_column: 'Изменить ширину столбца «{{column}}»',
+  resize_column_hint: 'Тяните границу для изменения ширины. Двойной щелчок сбрасывает ширину.',
   filter_column: 'Фильтр: {{column}}',
   filter_no_values: 'Нет подходящих значений',
   c_rule: 'Правило',

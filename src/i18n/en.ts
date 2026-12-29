@@ -218,6 +218,8 @@ export const data = {
   close_all: 'Close all',
   close_filtered: 'Close filtered',
   filter: 'Filter',
+  resize_column: 'Resize {{column}}',
+  resize_column_hint: 'Drag to resize. Double-click to reset.',
   filter_column: 'Filter {{column}}',
   filter_no_values: 'No matching values',
   conn_settings: 'Connection settings',

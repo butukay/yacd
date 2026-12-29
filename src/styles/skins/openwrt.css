@@ -106,11 +106,6 @@
   }
   .luci-brand {
     white-space: nowrap;
-    img {
-      display: inline-block;
-      vertical-align: top;
-      margin-right: 7px;
-    }
     color: white;
     font: 200 20px/20px var(--app-font-sans);
     padding: 8px 20px 12px;

@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 
 import { REPO_URL } from '~/misc/constants';
 
-import AppLogo from './AppLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 type Props = {
@@ -23,14 +22,10 @@ export function LuciLayout({ currentPath, navigation, backend, version, children
         <div className="luci-bar">
           {backend ? (
             <Link className="luci-brand" to="/home">
-              <AppLogo size={20} />
               {t('app_name')}
             </Link>
           ) : (
-            <span className="luci-brand">
-              <AppLogo size={20} />
-              {t('app_name')}
-            </span>
+            <span className="luci-brand">{t('app_name')}</span>
           )}
           <nav className="luci-nav">{navigation}</nav>
           <div className="luci-tools">
@@ -47,7 +42,6 @@ export function LuciLayout({ currentPath, navigation, backend, version, children
           <span>
             {t('luci_powered_by')}{' '}
             <a href={REPO_URL} target="_blank" rel="noreferrer">
-              <AppLogo size={20} />
               {t('app_name')} {__VERSION__}
             </a>
           </span>

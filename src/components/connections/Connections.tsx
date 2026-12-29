@@ -47,8 +47,15 @@ export default function Connections({ apiConfig, appConfig }: Props) {
 
   const { sourceMap, setSourceMap } = useSourceMapState();
   const { settings, updateSettings } = useConnectionSettings();
-  const { visibleColumns, addColumn, removeColumn, setColumns, resetColumns } =
-    useConnectionColumns();
+  const {
+    visibleColumns,
+    columnWidths,
+    setColumnWidth,
+    addColumn,
+    removeColumn,
+    setColumns,
+    resetColumns,
+  } = useConnectionColumns();
 
   const {
     conns,
@@ -240,6 +247,8 @@ export default function Connections({ apiConfig, appConfig }: Props) {
           filterKeyword={filterKeyword}
           totalCount={poolSize}
           columns={visibleColumns}
+          columnWidths={columnWidths}
+          setColumnWidth={setColumnWidth}
           sort={sort}
           setSort={setSort}
           isClosed={isClosedTab}

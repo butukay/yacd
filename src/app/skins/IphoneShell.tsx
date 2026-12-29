@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
-import AppLogo from '~/components/shared/AppLogo';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
@@ -125,8 +124,7 @@ export function IphoneShell({
       ) : (
         <aside className="ios-sidebar m-3 flex w-[228px] shrink-0 flex-col overflow-y-auto rounded-[26px] p-3">
           <header className="px-3 pt-2 pb-6">
-            <div className="flex items-center gap-2.5 text-[30px] leading-tight font-bold tracking-tight">
-              <AppLogo size={32} />
+            <div className="text-[30px] leading-tight font-bold tracking-tight">
               {t('app_name')}
             </div>
             <div

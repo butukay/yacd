@@ -161,6 +161,8 @@ export const data = {
   close_all: '全部关闭',
   close_filtered: '关闭筛选结果',
   filter: '筛选',
+  resize_column: '调整“{{column}}”列宽',
+  resize_column_hint: '拖动调整列宽，双击恢复默认宽度。',
   filter_column: '筛选{{column}}',
   filter_no_values: '没有匹配的值',
   conn_settings: '连接设置',
