@@ -5,4 +5,3 @@ interface Window {
 }
 
 declare const __VERSION__: string;
-declare const __DEFAULT_SKIN__: import('./modules/skin').SkinPreference;

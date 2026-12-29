@@ -69,6 +69,9 @@ const defaultClashAPIConfig = {
   addedAt: 0,
 };
 
+// Device archives use a named Vite build mode. Standard builds detect the device.
+const packagedSkin = parseSkinPreference(import.meta.env.MODE) ?? 'auto';
+
 const defaultState: StateApp = {
   selectedClashAPIConfigIndex: 0,
   clashAPIConfigs: [defaultClashAPIConfig],
@@ -80,7 +83,7 @@ const defaultState: StateApp = {
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
   selectedChartStyleIndex: 0,
   theme: 'auto',
-  skin: __DEFAULT_SKIN__,
+  skin: packagedSkin,
 
   collapsibleIsOpen: {},
   // how proxies are sorted in a group or provider
@@ -219,7 +222,7 @@ function createInitialAppState(): StateApp {
   if (skinParam) {
     s.skin = skinParam;
   } else if (!isSkinPreference(s.skin)) {
-    s.skin = __DEFAULT_SKIN__;
+    s.skin = packagedSkin;
   }
   if (query.title) {
     document.title = decodeURIComponent(query.title);

@@ -6,13 +6,11 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import pkg from './package.json' with { type: 'json' };
-import { isResolvedSkin } from './src/modules/skin';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   define: {
     __VERSION__: JSON.stringify(pkg.version),
-    __DEFAULT_SKIN__: JSON.stringify(isResolvedSkin(mode) ? mode : 'auto'),
   },
   base: './',
   server: {
@@ -75,4 +73,4 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
-}));
+});
